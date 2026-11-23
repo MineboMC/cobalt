@@ -240,7 +240,12 @@ public class Menu {
             player.setGameMode(GameMode.SURVIVAL);
         }
 
+        onOpen(player);
         holder.startTicking(player);
+    }
+
+    /** Called when the menu opens in a new window, not on page changes or refreshes. */
+    public void onOpen(Player player) {
     }
 
     /** Opens this menu over the one the player has open, so {@link #openPrevious} can return to it. */
