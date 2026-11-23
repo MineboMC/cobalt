@@ -3,7 +3,10 @@ package net.minebo.cobalt.service.nametag;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.CService;
 import net.minebo.cobalt.service.nametag.listener.NametagListener;
+import net.minebo.cobalt.service.nametag.packet.HiddenNameListener;
+import net.minebo.cobalt.service.nametag.packet.LunarOwnNametag;
 import net.minebo.cobalt.service.nametag.packet.NametagPacketSender;
+import net.minebo.cobalt.service.nametag.packet.OwnNameTeamListener;
 import net.minebo.cobalt.service.nametag.packet.SneakPacketListener;
 import com.github.retrooper.packetevents.PacketEvents;
 import net.minebo.cobalt.service.nametag.registry.NametagProviderRegistry;
@@ -26,6 +29,8 @@ public final class NametagService extends CService {
     private NametagPacketSender packets;
     private NametagListener bukkitListener;
     private SneakPacketListener sneakListener;
+    private HiddenNameListener hiddenNameListener;
+    private OwnNameTeamListener ownNameTeamListener;
     private BukkitTask task;
 
     @Override
@@ -41,9 +46,13 @@ public final class NametagService extends CService {
         bukkitListener = new NametagListener(this);
 
         sneakListener = new SneakPacketListener(tracker);
+        hiddenNameListener = new HiddenNameListener();
+        ownNameTeamListener = new OwnNameTeamListener();
 
         Bukkit.getPluginManager().registerEvents(bukkitListener, Cobalt.getInstance());
         PacketEvents.getAPI().getEventManager().registerListener(sneakListener);
+        PacketEvents.getAPI().getEventManager().registerListener(hiddenNameListener);
+        PacketEvents.getAPI().getEventManager().registerListener(ownNameTeamListener);
         startTask();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -59,6 +68,8 @@ public final class NametagService extends CService {
         }
         HandlerList.unregisterAll(bukkitListener);
         PacketEvents.getAPI().getEventManager().unregisterListener(sneakListener);
+        PacketEvents.getAPI().getEventManager().unregisterListener(hiddenNameListener);
+        PacketEvents.getAPI().getEventManager().unregisterListener(ownNameTeamListener);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             clear(viewer);
         }
@@ -115,26 +126,20 @@ public final class NametagService extends CService {
         }
 
         NametagProvider provider = registry.select();
-        if (provider == null) {
-            removePair(viewer, target.getUniqueId());
-            return;
+        Nametag next = null;
+        if (provider != null) {
+            try {
+                next = provider.provide(viewer, target);
+            } catch (Exception exception) {
+                Cobalt.getInstance().getLogger().warning("[Nametag] Provider " + provider.getClass().getSimpleName()
+                        + " failed for " + viewer.getName() + " -> " + target.getName() + ": " + exception.getMessage());
+                exception.printStackTrace();
+            }
         }
+        // the client only has a stand-in name for them, their real one is drawn by the team
+        if (next == null) next = Nametag.of("", "");
 
-        Nametag next;
-        try {
-            next = provider.provide(viewer, target);
-        } catch (Exception exception) {
-            Cobalt.getInstance().getLogger().warning("[Nametag] Provider " + provider.getClass().getSimpleName()
-                    + " failed for " + viewer.getName() + " -> " + target.getName() + ": " + exception.getMessage());
-            exception.printStackTrace();
-            removePair(viewer, target.getUniqueId());
-            return;
-        }
-
-        if (next == null) {
-            removePair(viewer, target.getUniqueId());
-            return;
-        }
+        if (viewer.equals(target)) LunarOwnNametag.update(viewer, next);
 
         ViewerNametagState state = tracker.getOrCreate(viewer);
         Nametag previous = state.get(target.getUniqueId());
@@ -167,6 +172,7 @@ public final class NametagService extends CService {
     public void handleQuit(Player player) {
         clear(player);
         tracker.remove(player);
+        LunarOwnNametag.forget(player);
         packets.forgetViewer(player.getUniqueId());
         UUID left = player.getUniqueId();
         for (Player viewer : Bukkit.getOnlinePlayers()) {

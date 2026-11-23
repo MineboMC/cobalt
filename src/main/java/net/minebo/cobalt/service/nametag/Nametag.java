@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.nametag;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.util.Objects;
@@ -14,6 +15,7 @@ public final class Nametag {
     private final NamedTextColor color;
     private final String belowName;
     private final boolean shownWhileSneaking;
+    private final Component name;
 
     public Nametag(String prefix, String suffix, boolean visible) {
         this(prefix, suffix, visible, NamedTextColor.WHITE);
@@ -28,12 +30,17 @@ public final class Nametag {
     }
 
     public Nametag(String prefix, String suffix, boolean visible, NamedTextColor color, String belowName, boolean shownWhileSneaking) {
+        this(prefix, suffix, visible, color, belowName, shownWhileSneaking, null);
+    }
+
+    private Nametag(String prefix, String suffix, boolean visible, NamedTextColor color, String belowName, boolean shownWhileSneaking, Component name) {
         this.prefix = prefix == null ? "" : prefix;
         this.suffix = suffix == null ? "" : suffix;
         this.visible = visible;
         this.color = color == null ? NamedTextColor.WHITE : color;
         this.belowName = belowName == null ? "" : belowName;
         this.shownWhileSneaking = shownWhileSneaking;
+        this.name = name;
     }
 
     public static Nametag of(String prefix, String suffix) {
@@ -71,6 +78,15 @@ public final class Nametag {
         return color;
     }
 
+    public Component name() {
+        return name;
+    }
+
+    /** Draws the player's name as this instead, so it can take hex colors and gradients. */
+    public Nametag withName(Component name) {
+        return new Nametag(prefix, suffix, visible, color, belowName, shownWhileSneaking, name);
+    }
+
     /**
      * A line under the name, Minecraft's own below-name score: it hides with the name for invisible players,
      * fades when they sneak and never shows on your own. Empty for none.
@@ -80,7 +96,7 @@ public final class Nametag {
     }
 
     public Nametag withBelowName(String belowName) {
-        return new Nametag(prefix, suffix, visible, color, belowName, shownWhileSneaking);
+        return new Nametag(prefix, suffix, visible, color, belowName, shownWhileSneaking, name);
     }
 
     /**
@@ -92,7 +108,7 @@ public final class Nametag {
     }
 
     public Nametag withShownWhileSneaking() {
-        return new Nametag(prefix, suffix, visible, color, belowName, true);
+        return new Nametag(prefix, suffix, visible, color, belowName, true, name);
     }
 
     @Override
@@ -107,12 +123,13 @@ public final class Nametag {
                 && Objects.equals(prefix, other.prefix)
                 && Objects.equals(suffix, other.suffix)
                 && Objects.equals(color, other.color)
+                && Objects.equals(name, other.name)
                 && Objects.equals(belowName, other.belowName)
                 && shownWhileSneaking == other.shownWhileSneaking;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(prefix, suffix, visible, color, belowName, shownWhileSneaking);
+        return Objects.hash(prefix, suffix, visible, color, belowName, shownWhileSneaking, name);
     }
 }
