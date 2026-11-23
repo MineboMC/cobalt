@@ -1,6 +1,6 @@
 package net.minebo.cobalt.service.menu.listener;
 
-import net.minebo.cobalt.service.menu.MenuService;
+import net.minebo.cobalt.service.menu.construct.MenuHolder;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -10,13 +10,13 @@ public class MenuListener implements Listener {
 
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
-        if (!(event.getPlayer() instanceof Player)) return;
+        if (!(event.getPlayer() instanceof Player player)) return;
 
-        Player player = (Player) event.getPlayer();
-        String playerName = player.getName();
-
-        if (MenuService.currentlyOpenedMenus.containsKey(playerName)) {
-            MenuService.getPlayerMenu(playerName).closeMenu(player);
+        // Close the menu that owned this inventory, not whichever menu is registered for the player.
+        MenuHolder holder = MenuHolder.of(event.getInventory());
+        if (holder != null) {
+            holder.stopTicking();
+            holder.getMenu().closeMenu(player);
         }
     }
 

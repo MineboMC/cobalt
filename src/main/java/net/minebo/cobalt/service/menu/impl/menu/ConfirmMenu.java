@@ -4,63 +4,44 @@ import net.minebo.cobalt.service.menu.construct.Button;
 import net.minebo.cobalt.service.menu.construct.Menu;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 public class ConfirmMenu extends Menu {
 
-    private final String title;
-    private final Consumer<Boolean> callback;
-
     public ConfirmMenu(String title, Consumer<Boolean> callback) {
-        this.title = title;
-        this.callback = callback;
+        this(title, null, List.of(), player -> callback.accept(true), player -> callback.accept(false));
     }
 
-    public void openMenu(Player player) {
-        Menu menu = new Menu()
-                .setTitle("<green>Confirm: " + title)
-                .setSize(27);
+    /**
+     * @param subject shown between the two choices, what's being confirmed (can be null)
+     * @param details extra lines on the confirm button, like a price or a warning
+     */
+    public ConfirmMenu(String title, Button subject, List<String> details, Consumer<Player> onConfirm, Consumer<Player> onCancel) {
+        setTitle("<green>Confirm: " + title);
+        setSize(27);
 
-        Button confirmButton = new Button()
-                .setMaterial(Material.GREEN_WOOL)
-                .setAmount(1)
-                .setName("<green><bold>Confirm")
-                .setLines(
-                        "<gray>Click to confirm this action."
-                )
-                .addClickAction(ClickType.LEFT, (p) -> {
-                    p.closeInventory();
-                    callback.accept(true);
-                })
-                .addClickAction(ClickType.RIGHT, (p) -> {
-                    p.closeInventory();
-                    callback.accept(true);
+        List<String> confirmLines = new ArrayList<>(details);
+        if (!confirmLines.isEmpty()) confirmLines.add("");
+        confirmLines.add("<gray>Click to confirm this action.");
+
+        setButton(11, choice(Material.GREEN_WOOL, "<green><bold>Confirm", confirmLines, onConfirm));
+        setButton(15, choice(Material.RED_WOOL, "<red><bold>Cancel", List.of("<gray>Click to cancel this action."), onCancel));
+        if (subject != null) setButton(13, subject);
+
+        fillEmpty(Material.GRAY_STAINED_GLASS_PANE, true);
+    }
+
+    private static Button choice(Material material, String name, List<String> lines, Consumer<Player> action) {
+        return new Button()
+                .setMaterial(material)
+                .setName(name)
+                .setLines(() -> lines)
+                .onClick(player -> {
+                    player.closeInventory();
+                    action.accept(player);
                 });
-
-        menu.setButton(11, confirmButton);
-
-        Button cancelButton = new Button()
-                .setMaterial(Material.RED_WOOL)
-                .setAmount(1)
-                .setName("<red><bold>Cancel")
-                .setLines(
-                        "<gray>Click to cancel this action."
-                )
-                .addClickAction(ClickType.LEFT, (p) -> {
-                    p.closeInventory();
-                    callback.accept(false);
-                })
-                .addClickAction(ClickType.RIGHT, (p) -> {
-                    p.closeInventory();
-                    callback.accept(false);
-                });
-
-        menu.setButton(15, cancelButton);
-
-        menu.fillEmpty(Material.GRAY_STAINED_GLASS_PANE, true);
-
-        menu.openMenu(player);
     }
 }

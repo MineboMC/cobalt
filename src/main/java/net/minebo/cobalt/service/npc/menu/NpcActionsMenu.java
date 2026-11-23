@@ -56,7 +56,7 @@ public final class NpcActionsMenu extends Menu {
                     service.save(npc);
                     new NpcActionsMenu(service, npc).openMenu(player);
                 }));
-        setButton(26, new BackButton(null, new NpcEditorMenu(service, npc)));
+        setButton(26, new BackButton(new NpcEditorMenu(service, npc)));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, true);
     }
 

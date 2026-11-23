@@ -48,6 +48,11 @@ public class Cobalt extends JavaPlugin {
         registerServices();
     }
 
+    @Override
+    public void onDisable() {
+        ServiceManager.disable(this);
+    }
+
     public void registerServices() {
         ServiceManager.register(this, new StoreService(), new CommandService(), new MenuService(), new PromptService(), new BossBarService(), new TabListService(), new ScoreboardService(), new NametagService(), new SchedulerService(), new HologramService(), new NpcService(), new DeathMessageService(), new ProjectileService(), new ActionBarService(), new VisibilityService(), new ChatService(), new RebootService());
 

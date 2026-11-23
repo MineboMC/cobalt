@@ -1,20 +1,33 @@
 package net.minebo.cobalt.service.menu.impl.button;
 
+import net.minebo.cobalt.service.menu.MenuService;
 import net.minebo.cobalt.service.menu.construct.Button;
 import net.minebo.cobalt.service.menu.construct.Menu;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 
 public class BackButton extends Button {
 
-    public BackButton(Player player, Menu menu) {
-        this.setName("<red>Back");
-        this.setLines("<gray>Click to go back.");
-        this.setMaterial(Material.RED_DYE);
+    /** Goes back to whichever menu this one was opened from with {@link Menu#openSubMenu}, or closes. */
+    public BackButton() {
+        style();
+        onClick(player -> {
+            Menu current = MenuService.getOpenMenu(player);
+            if (current == null || !current.openPrevious(player)) {
+                player.closeInventory();
+            }
+        });
+    }
 
-        this.addClickAction(ClickType.LEFT, menu::openMenu);
-        this.addClickAction(ClickType.RIGHT, menu::openMenu);
+    /** Always goes back to the given menu. */
+    public BackButton(Menu menu) {
+        style();
+        onClick(menu::openMenu);
+    }
+
+    private void style() {
+        setName("<red>Back");
+        setLines("<gray>Click to go back.");
+        setMaterial(Material.RED_DYE);
     }
 
 }

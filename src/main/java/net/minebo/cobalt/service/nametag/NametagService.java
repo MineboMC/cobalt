@@ -4,6 +4,8 @@ import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.CService;
 import net.minebo.cobalt.service.nametag.listener.NametagListener;
 import net.minebo.cobalt.service.nametag.packet.NametagPacketSender;
+import net.minebo.cobalt.service.nametag.packet.SneakPacketListener;
+import com.github.retrooper.packetevents.PacketEvents;
 import net.minebo.cobalt.service.nametag.registry.NametagProviderRegistry;
 import net.minebo.cobalt.service.nametag.state.NametagTracker;
 import net.minebo.cobalt.service.nametag.state.ViewerNametagState;
@@ -23,6 +25,7 @@ public final class NametagService extends CService {
     private NametagTracker tracker;
     private NametagPacketSender packets;
     private NametagListener bukkitListener;
+    private SneakPacketListener sneakListener;
     private BukkitTask task;
 
     @Override
@@ -37,7 +40,10 @@ public final class NametagService extends CService {
         packets = new NametagPacketSender();
         bukkitListener = new NametagListener(this);
 
+        sneakListener = new SneakPacketListener(tracker);
+
         Bukkit.getPluginManager().registerEvents(bukkitListener, Cobalt.getInstance());
+        PacketEvents.getAPI().getEventManager().registerListener(sneakListener);
         startTask();
 
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -52,6 +58,7 @@ public final class NametagService extends CService {
             task = null;
         }
         HandlerList.unregisterAll(bukkitListener);
+        PacketEvents.getAPI().getEventManager().unregisterListener(sneakListener);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             clear(viewer);
         }

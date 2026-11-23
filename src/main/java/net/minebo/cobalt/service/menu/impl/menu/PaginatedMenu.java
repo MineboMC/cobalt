@@ -8,12 +8,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 
 import java.util.*;
+import java.util.function.Function;
 
 public abstract class PaginatedMenu extends Menu {
 
     @Getter
     private final Player player;
     private final int displaySize;
+    private final boolean autoUpdateOnOpen;
 
     @Getter
     private int currentPage = 0;
@@ -21,50 +23,53 @@ public abstract class PaginatedMenu extends Menu {
     private int maxPages = 0;
 
     public PaginatedMenu(int displaySize, Player player) {
-        this.displaySize = displaySize;
-        this.player = player;
+        this(displaySize, player, true);
     }
 
-    public abstract Map<Integer, Button> getPagesButtons(Player player);
+    protected PaginatedMenu(int displaySize, Player player, boolean autoUpdate) {
+        this.displaySize = displaySize;
+        this.player = player;
+        this.autoUpdateOnOpen = autoUpdate;
+    }
+
+    public Map<Integer, Button> getPagesButtons(Player player) {
+        return Map.of();
+    }
+
     public abstract String getTitle(Player player);
 
     public final Map<Integer, Button> getButtonsInRange(Player player) {
-        Map<Integer, Button> buttonsInRange = new HashMap<>();
         Map<Integer, Button> allButtons = getPagesButtons(player);
-
         int buttonsPerPage = getButtonsPerPage();
-        if (buttonsPerPage <= 0) {
-            maxPages = 0;
-            currentPage = 0;
-            return buttonsInRange;
-        }
-
-        if (allButtons.isEmpty()) {
-            maxPages = 0;
-            currentPage = 0;
-            return buttonsInRange;
-        }
-
-        List<Integer> positions = getButtonPositions();
-        maxPages = (int) Math.ceil((double) allButtons.size() / buttonsPerPage);
-
-        if (currentPage >= maxPages) {
-            currentPage = Math.max(0, maxPages - 1);
-        }
+        if (!updatePageCount(allButtons.size(), buttonsPerPage)) return new HashMap<>();
 
         List<Map.Entry<Integer, Button>> buttonList = new ArrayList<>(allButtons.entrySet());
         buttonList.sort(Map.Entry.comparingByKey()); // stable page order
+        return buttonsInRange(buttonList, getButtonPositions(), buttonsPerPage, Map.Entry::getValue);
+    }
 
-        int startIndex = currentPage * buttonsPerPage;
-        int endIndex = Math.min(startIndex + buttonsPerPage, buttonList.size());
-
-        for (int i = startIndex; i < endIndex; i++) {
-            int positionIndex = i - startIndex;
-            if (positionIndex < positions.size()) {
-                buttonsInRange.put(positions.get(positionIndex), buttonList.get(i).getValue());
-            }
+    /** Lets a custom rebuild place a page into its own slots and build only the visible buttons. */
+    protected final <T> void setPageButtons(List<T> items, List<Integer> positions, Function<? super T, ? extends Button> button) {
+        int buttonsPerPage = positions.size();
+        if (updatePageCount(items.size(), buttonsPerPage)) {
+            buttonsInRange(items, positions, buttonsPerPage, button).forEach(this::setButton);
         }
+    }
 
+    private boolean updatePageCount(int size, int buttonsPerPage) {
+        maxPages = buttonsPerPage <= 0 ? 0 : Math.ceilDiv(size, buttonsPerPage);
+        currentPage = Math.min(currentPage, Math.max(0, maxPages - 1));
+        return maxPages > 0;
+    }
+
+    private <T> Map<Integer, Button> buttonsInRange(
+            List<T> items, List<Integer> positions, int buttonsPerPage, Function<? super T, ? extends Button> button) {
+        Map<Integer, Button> buttonsInRange = new HashMap<>();
+        int startIndex = currentPage * buttonsPerPage;
+        int visible = Math.min(Math.min(buttonsPerPage, positions.size()), items.size() - startIndex);
+        for (int index = 0; index < visible; index++) {
+            buttonsInRange.put(positions.get(index), button.apply(items.get(startIndex + index)));
+        }
         return buttonsInRange;
     }
 
@@ -95,7 +100,7 @@ public abstract class PaginatedMenu extends Menu {
                     .addClickAction(ClickType.LEFT, p -> {
                         if (currentPage > 0) {
                             currentPage--;
-                            openMenu(player);
+                            openMenu(p);
                         }
                     });
         } else {
@@ -121,7 +126,7 @@ public abstract class PaginatedMenu extends Menu {
                     .addClickAction(ClickType.LEFT, p -> {
                         if (currentPage < maxPages - 1) {
                             currentPage++;
-                            openMenu(player);
+                            openMenu(p);
                         }
                     });
         } else {
@@ -183,10 +188,8 @@ public abstract class PaginatedMenu extends Menu {
     public final void openMenu(Player player) {
         setTitle(getTitle(player));
         setSize(displaySize);
-        setAutoUpdate(true);
+        setAutoUpdate(autoUpdateOnOpen);
         setUpdateAfterClick(true);
-
-        rebuild(player);
         super.openMenu(player);
     }
 

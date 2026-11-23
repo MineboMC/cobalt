@@ -13,6 +13,7 @@ public final class Nametag {
     private final boolean visible;
     private final NamedTextColor color;
     private final String belowName;
+    private final boolean shownWhileSneaking;
 
     public Nametag(String prefix, String suffix, boolean visible) {
         this(prefix, suffix, visible, NamedTextColor.WHITE);
@@ -23,11 +24,16 @@ public final class Nametag {
     }
 
     public Nametag(String prefix, String suffix, boolean visible, NamedTextColor color, String belowName) {
+        this(prefix, suffix, visible, color, belowName, false);
+    }
+
+    public Nametag(String prefix, String suffix, boolean visible, NamedTextColor color, String belowName, boolean shownWhileSneaking) {
         this.prefix = prefix == null ? "" : prefix;
         this.suffix = suffix == null ? "" : suffix;
         this.visible = visible;
         this.color = color == null ? NamedTextColor.WHITE : color;
         this.belowName = belowName == null ? "" : belowName;
+        this.shownWhileSneaking = shownWhileSneaking;
     }
 
     public static Nametag of(String prefix, String suffix) {
@@ -74,7 +80,19 @@ public final class Nametag {
     }
 
     public Nametag withBelowName(String belowName) {
-        return new Nametag(prefix, suffix, visible, color, belowName);
+        return new Nametag(prefix, suffix, visible, color, belowName, shownWhileSneaking);
+    }
+
+    /**
+     * Whether the name stays bright and seen through walls while they sneak. They still crouch, the viewer's
+     * client is just never told they're sneaking, only that they're crouched.
+     */
+    public boolean shownWhileSneaking() {
+        return shownWhileSneaking;
+    }
+
+    public Nametag withShownWhileSneaking() {
+        return new Nametag(prefix, suffix, visible, color, belowName, true);
     }
 
     @Override
@@ -89,11 +107,12 @@ public final class Nametag {
                 && Objects.equals(prefix, other.prefix)
                 && Objects.equals(suffix, other.suffix)
                 && Objects.equals(color, other.color)
-                && Objects.equals(belowName, other.belowName);
+                && Objects.equals(belowName, other.belowName)
+                && shownWhileSneaking == other.shownWhileSneaking;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(prefix, suffix, visible, color, belowName);
+        return Objects.hash(prefix, suffix, visible, color, belowName, shownWhileSneaking);
     }
 }

@@ -31,7 +31,7 @@ public final class NpcPoseMenu extends Menu {
         pose(13, NpcPose.SWIMMING, Material.HEART_OF_THE_SEA);
         pose(14, NpcPose.SLEEPING, Material.RED_BED);
         pose(15, NpcPose.SITTING, Material.OAK_STAIRS);
-        setButton(22, new BackButton(null, new NpcEditorMenu(service, npc)));
+        setButton(22, new BackButton(new NpcEditorMenu(service, npc)));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, true);
     }
 

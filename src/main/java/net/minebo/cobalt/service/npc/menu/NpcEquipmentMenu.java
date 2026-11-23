@@ -32,7 +32,7 @@ public final class NpcEquipmentMenu extends Menu {
         setButton(13, equipment("Boots", npc.equipment().boots(), Material.LEATHER_BOOTS, npc.equipment()::setBoots));
         setButton(14, equipment("Hand", npc.equipment().hand(), Material.STICK, npc.equipment()::setHand));
         setButton(15, equipment("Off Hand", npc.equipment().offHand(), Material.SHIELD, npc.equipment()::setOffHand));
-        setButton(22, new BackButton(null, new NpcEditorMenu(service, npc)));
+        setButton(22, new BackButton(new NpcEditorMenu(service, npc)));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, true);
     }
 

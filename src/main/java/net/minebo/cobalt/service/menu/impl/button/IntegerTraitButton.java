@@ -6,8 +6,6 @@ import net.minebo.cobalt.util.Coloring;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +45,11 @@ public class IntegerTraitButton<T> extends Button {
         this.incrementAmount = incrementAmount;
         this.shiftIncrementAmount = shiftIncrementAmount;
 
+        setName("<yellow><bold>" + traitName);
+        setMaterial(Material.PAPER);
+        setAmount(() -> Math.min(64, Math.max(1, getter.apply(object))));
+        setLines(this::lore);
+
         addClickAction(ClickType.LEFT, p -> handleClick(p, true, incrementAmount));
         addClickAction(ClickType.RIGHT, p -> handleClick(p, false, incrementAmount));
 
@@ -56,37 +59,22 @@ public class IntegerTraitButton<T> extends Button {
         }
     }
 
-    @Override
-    public ItemStack build() {
-        int currentValue = getter.apply(object);
-
-        ItemStack item = new ItemStack(Material.PAPER);
-        item.setAmount(Math.min(64, Math.max(1, currentValue)));
-
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            meta.setDisplayName(Coloring.translateColors("<yellow><bold>" + traitName));
-
-            List<String> lore = new ArrayList<>();
-            lore.add("");
-            lore.add(Coloring.translateColors("<gray>Current Value: <white>" + currentValue));
-            lore.add("");
-            lore.add(Coloring.translateColors("<green>▲ Left Click: <gray>+" + incrementAmount));
-            if (shiftIncrementAmount > 0) {
-                lore.add(Coloring.translateColors("<green>▲ Shift + Left Click: <gray>+" + shiftIncrementAmount));
-            }
-            lore.add(Coloring.translateColors("<red>▼ Right Click: <gray>-" + incrementAmount));
-            if (shiftIncrementAmount > 0) {
-                lore.add(Coloring.translateColors("<red>▼ Shift + Right Click: <gray>-" + shiftIncrementAmount));
-            }
-            lore.add("");
-            lore.add(Coloring.translateColors("<gray>Range: <yellow>" + minValue + "<gray> - <yellow>" + maxValue));
-
-            meta.setLore(lore);
-            item.setItemMeta(meta);
+    private List<String> lore() {
+        List<String> lore = new ArrayList<>();
+        lore.add("");
+        lore.add("<gray>Current Value: <white>" + getter.apply(object));
+        lore.add("");
+        lore.add("<green>▲ Left Click: <gray>+" + incrementAmount);
+        if (shiftIncrementAmount > 0) {
+            lore.add("<green>▲ Shift + Left Click: <gray>+" + shiftIncrementAmount);
         }
-
-        return item;
+        lore.add("<red>▼ Right Click: <gray>-" + incrementAmount);
+        if (shiftIncrementAmount > 0) {
+            lore.add("<red>▼ Shift + Right Click: <gray>-" + shiftIncrementAmount);
+        }
+        lore.add("");
+        lore.add("<gray>Range: <yellow>" + minValue + "<gray> - <yellow>" + maxValue);
+        return lore;
     }
 
     private void handleClick(Player player, boolean increment, int amount) {

@@ -5,11 +5,7 @@ import net.minebo.cobalt.service.menu.construct.Button;
 import net.minebo.cobalt.util.Coloring;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -34,35 +30,20 @@ public class BooleanTraitButton<T> extends Button {
         this.getter = Preconditions.checkNotNull(getter, "getter");
         this.saveCallback = Preconditions.checkNotNull(saveCallback, "saveCallback");
 
-        addClickAction(ClickType.LEFT, this::handleClick);
-        addClickAction(ClickType.RIGHT, this::handleClick);
+        setName(() -> (enabled() ? "<green>" : "<red>") + "<bold>" + traitName);
+        setMaterial(() -> enabled() ? Material.GREEN_WOOL : Material.RED_WOOL);
+        setLines(() -> List.of(
+                "",
+                "<gray>Status: " + (enabled() ? "<green>Enabled" : "<red>Disabled"),
+                "",
+                "<yellow>Click to " + (enabled() ? "disable" : "enable")
+        ));
+
+        onClick(this::handleClick);
     }
 
-    @Override
-    public ItemStack build() {
-        boolean currentValue = getter.apply(object);
-
-        ItemStack item = currentValue
-                ? new ItemStack(Material.GREEN_WOOL)
-                : new ItemStack(Material.RED_WOOL);
-
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            String statusColor = currentValue ? "<green>" : "<red>";
-
-            meta.setDisplayName(Coloring.translateColors(statusColor + "<bold>" + traitName));
-
-            List<String> lore = new ArrayList<>();
-            lore.add("");
-            lore.add(Coloring.translateColors("<gray>Status: " + (currentValue ? "<green>Enabled" : "<red>Disabled")));
-            lore.add("");
-            lore.add(Coloring.translateColors("<yellow>Click to " + (currentValue ? "disable" : "enable")));
-
-            meta.setLore(lore);
-            item.setItemMeta(meta);
-        }
-
-        return item;
+    private boolean enabled() {
+        return getter.apply(object);
     }
 
     private void handleClick(Player player) {

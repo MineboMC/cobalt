@@ -61,7 +61,7 @@ public final class HologramLinesMenu extends Menu {
                 .setMaterial(Material.EMERALD)
                 .addClickAction(ClickType.LEFT, player -> HologramLineConversation.addLine(
                         service, hologram, player, new HologramLinesMenu(service, hologram, back, onEdited), onEdited)));
-        setButton(26, new BackButton(null, back));
+        setButton(26, new BackButton(back));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, true);
     }
 }

@@ -1,6 +1,6 @@
 package net.minebo.cobalt.service.menu.construct;
 
-import lombok.AllArgsConstructor;
+import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minebo.cobalt.util.Coloring;
@@ -17,17 +17,19 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-@AllArgsConstructor
 public class Button {
 
     public Supplier<String> name;
     public Supplier<List<String>> lines;
     public Supplier<Material> material;
     public Supplier<Integer> amount;
-    private HashMap<ClickType, List<Consumer<Player>>> clickActions;
+    private final HashMap<ClickType, List<Consumer<Player>>> clickActions;
 
     public Supplier<PotionType> potionType;
     public Supplier<UUID> skullOwner;
+
+    @Getter
+    private long animationInterval = 0;
 
     public Button() {
         this.name = () -> "";
@@ -95,6 +97,27 @@ public class Button {
         return this;
     }
 
+    /** Any click, left or right, shift or not. */
+    public Button onClick(Consumer<Player> action) {
+        onLeft(action);
+        onRight(action);
+        return this;
+    }
+
+    /** Left click, with or without shift. */
+    public Button onLeft(Consumer<Player> action) {
+        addClickAction(ClickType.LEFT, action);
+        addClickAction(ClickType.SHIFT_LEFT, action);
+        return this;
+    }
+
+    /** Right click, with or without shift. */
+    public Button onRight(Consumer<Player> action) {
+        addClickAction(ClickType.RIGHT, action);
+        addClickAction(ClickType.SHIFT_RIGHT, action);
+        return this;
+    }
+
     public Button setPotionType(PotionType potionType) {
         this.potionType = () -> potionType;
         return this;
@@ -103,6 +126,29 @@ public class Button {
     public Button setPotionType(Supplier<PotionType> potionType) {
         this.potionType = potionType;
         return this;
+    }
+
+    /**
+     * Redraws just this button every {@code ticks}, without rebuilding the menu. Put the changing
+     * parts in suppliers, {@link #frame} picks the current value.
+     */
+    public Button animate(long ticks) {
+        this.animationInterval = Math.max(1L, ticks);
+        return this;
+    }
+
+    /**
+     * The value to show right now when cycling through values every {@code ticks}. Based on the
+     * server tick, so frames keep going even when a menu rebuilds its buttons.
+     */
+    @SafeVarargs
+    public static <T> T frame(long ticks, T... values) {
+        return frame(ticks, Arrays.asList(values));
+    }
+
+    public static <T> T frame(long ticks, List<T> values) {
+        long frame = Bukkit.getCurrentTick() / Math.max(1L, ticks);
+        return values.get((int) (frame % values.size()));
     }
 
     public Boolean shouldCancel(Player player, ClickType clickType) {
