@@ -49,7 +49,7 @@ public class CommandService extends CService {
 
     public PaperCommandManager getManager(Plugin plugin) {
         return managers.computeIfAbsent(plugin, p -> {
-            PaperCommandManager manager = new PaperCommandManager(p); // Commands register under p, so each plugin gets its own manager.
+            PaperCommandManager manager = new CobaltCommandManager(p); // Commands register under p, so each plugin gets its own manager.
             manager.enableUnstableAPI("help");
             manager.setHelpFormatter(new CobaltHelpFormatter(manager));
             registerDefaults(manager);

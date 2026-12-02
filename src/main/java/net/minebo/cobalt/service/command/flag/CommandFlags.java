@@ -12,8 +12,13 @@ import java.util.stream.Collectors;
  * Pulls {@code -x} style flags out of free text such as a punishment reason.
  * <p>
  * When allowed flags are given, only those are treated as flags and any other {@code -word} stays
- * in the text. With none given, every {@code -letters} token counts as a flag. As a command
- * parameter it consumes the rest of the arguments; restrict it with ACF's {@code @Flags("s,c,i")}.
+ * in the text. With none given, every {@code -letters} token counts as a flag.
+ * <p>
+ * As a command parameter, restrict it with ACF's {@code @Flags("s,c,i")}. When it is the last
+ * parameter it takes the rest of the arguments as its text, and flags are accepted anywhere in the
+ * command ({@code /ban -s Notch hacking} and {@code /ban Notch hacking -s} both work). Its
+ * completion is {@code @flags}, which is also the default for the parameter. Add {@code @Optional}
+ * when the command only takes flags and no text.
  */
 public final class CommandFlags {
 
@@ -43,7 +48,7 @@ public final class CommandFlags {
         Set<String> found = new HashSet<>();
         List<String> words = new ArrayList<>();
         for (String word : raw.trim().split("\\s+")) {
-            String flag = asFlag(word, allowed);
+            String flag = flagName(word, allowed);
             if (flag != null) {
                 found.add(flag);
             } else {
@@ -53,7 +58,8 @@ public final class CommandFlags {
         return new CommandFlags(Collections.unmodifiableSet(found), String.join(" ", words));
     }
 
-    private static String asFlag(String word, Set<String> allowed) {
+    /** The flag {@code word} names (without the dash), or null if it isn't one of {@code allowed}. */
+    public static String flagName(String word, Set<String> allowed) {
         if (word.length() < 2 || word.charAt(0) != '-') {
             return null;
         }
