@@ -12,6 +12,7 @@ import net.minebo.cobalt.service.command.flag.CommandFlags;
 import net.minebo.cobalt.service.command.flag.FlagSpec;
 import org.bukkit.plugin.Plugin;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.List;
@@ -38,8 +39,33 @@ public class CobaltCommandManager extends PaperCommandManager {
         FlagSpec spec = FlagSpec.of(method);
         if (spec != null) {
             flagSpecs.put(registered, spec);
+            if (spec.last()) {
+                consumeRest(registered);
+            }
         }
         return registered;
+    }
+
+    /**
+     * ACF only lets a command take more words than it has parameters when the last one consumes the
+     * rest (a String, a String[] or {@code @ConsumesRest}). Without this, a multi-word reason or a
+     * trailing flag ({@code /mute Notch perm spamming -s}) doesn't match the command at all and ACF
+     * shows its usage. The field is package-private in ACF, hence the reflection.
+     */
+    private static void consumeRest(RegisteredCommand<?> registered) {
+        try {
+            Field parametersField = RegisteredCommand.class.getDeclaredField("parameters");
+            parametersField.setAccessible(true);
+            CommandParameter<?>[] parameters = (CommandParameter<?>[]) parametersField.get(registered);
+            if (parameters.length == 0) {
+                return;
+            }
+            Field consumesRest = CommandParameter.class.getDeclaredField("consumesRest");
+            consumesRest.setAccessible(true);
+            consumesRest.setBoolean(parameters[parameters.length - 1], true);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Couldn't make the CommandFlags parameter take the rest of the arguments", exception);
+        }
     }
 
     @Override
