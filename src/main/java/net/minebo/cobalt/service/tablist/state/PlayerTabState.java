@@ -14,7 +14,7 @@ public final class PlayerTabState {
     private final UUID playerId;
     private final UUID[] slotIds;
     private final TabSlot[] slots;
-    private int slotCount;
+    private volatile int slotCount;
     private Component header = Component.empty();
     private Component footer = Component.empty();
     private boolean applied;

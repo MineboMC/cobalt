@@ -103,7 +103,11 @@ public final class SchedulerService extends CService {
         Material item = cooldown.getItem();
         if (item != null) {
             int ticks = (int) Math.max(1L, duration / 50L);
-            player.setCooldown(item, ticks);
+            Bukkit.getScheduler().runTaskLater(Cobalt.getInstance(), () -> {
+                if (player.isOnline() && onCooldown(player, cooldown)) {
+                    player.setCooldown(item, ticks);
+                }
+            }, 1L);
         }
         LunarCooldownBridge.send(player, cooldown.getId(), item, duration);
         cooldown.onApply(player);

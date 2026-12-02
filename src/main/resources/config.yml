@@ -1,5 +1,10 @@
 testing: false
 
+# provider uses the registered provider's preference.
+# legacy uses fixed slots. modern keeps Minecraft's native player list.
+tablist:
+  mode: provider
+
 # Reboots are enabled when at least one time is listed.
 reboot:
   timezone: ""

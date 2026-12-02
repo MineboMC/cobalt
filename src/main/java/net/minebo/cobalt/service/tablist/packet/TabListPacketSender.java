@@ -80,10 +80,14 @@ public final class TabListPacketSender {
     }
 
     public void hidePlayer(Player viewer, UUID target) {
+        setPlayerListed(viewer, target, false);
+    }
+
+    public void setPlayerListed(Player viewer, UUID target, boolean listed) {
         UserProfile profile = new UserProfile(target, "");
         WrapperPlayServerPlayerInfoUpdate.PlayerInfo info = new WrapperPlayServerPlayerInfoUpdate.PlayerInfo(
                 profile,
-                false,
+                listed,
                 0,
                 GameMode.SURVIVAL,
                 null,

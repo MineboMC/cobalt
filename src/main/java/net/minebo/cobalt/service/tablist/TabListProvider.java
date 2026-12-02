@@ -7,6 +7,10 @@ public interface TabListProvider {
 
     TabLayout provide(Player player);
 
+    default TabListMode getMode() {
+        return TabListMode.LEGACY;
+    }
+
     default Component getHeader(Player player) {
         return Component.empty();
     }

@@ -5,7 +5,6 @@ import net.kyori.adventure.text.Component;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.CService;
 import net.minebo.cobalt.service.tablist.listener.TabListListener;
-import net.minebo.cobalt.service.tablist.example.ExampleTabListProvider;
 import net.minebo.cobalt.service.tablist.packet.TabListPacketListener;
 import net.minebo.cobalt.service.tablist.packet.TabListPacketSender;
 import net.minebo.cobalt.service.tablist.registry.TabListProviderRegistry;
@@ -103,10 +102,12 @@ public final class TabListService extends CService {
         }
 
         TabLayout layout;
+        TabListMode mode;
         Component header;
         Component footer;
         try {
-            layout = provider.provide(player);
+            mode = resolveMode(provider);
+            layout = mode == TabListMode.LEGACY ? provider.provide(player) : null;
             header = provider.getHeader(player);
             footer = provider.getFooter(player);
         } catch (Exception exception) {
@@ -117,12 +118,33 @@ public final class TabListService extends CService {
             return;
         }
 
-        if (layout == null) {
+        if (mode == TabListMode.LEGACY && layout == null) {
             clear(player);
             return;
         }
 
         PlayerTabState state = tracker.getOrCreate(player);
+        if (mode == TabListMode.MODERN) {
+            removeLegacyLayout(player, state);
+        } else {
+            updateLegacyLayout(player, state, layout);
+            hideOnlinePlayers(player);
+        }
+
+        if (state.headerFooterChanged(header, footer)) {
+            packets.sendHeaderFooter(player, header, footer);
+            state.setHeaderFooter(header, footer);
+        }
+    }
+
+    private TabListMode resolveMode(TabListProvider provider) {
+        String configured = Cobalt.getInstance().getConfig().getString("tablist.mode", "provider").trim();
+        if (configured.equalsIgnoreCase("legacy")) return TabListMode.LEGACY;
+        if (configured.equalsIgnoreCase("modern")) return TabListMode.MODERN;
+        return provider.getMode();
+    }
+
+    private void updateLegacyLayout(Player player, PlayerTabState state, TabLayout layout) {
         int oldCount = state.slotCount();
         int slotCount = layout.slotCount();
         state.setSlotCount(slotCount);
@@ -141,12 +163,6 @@ public final class TabListService extends CService {
             }
         }
 
-        if (state.headerFooterChanged(header, footer)) {
-            packets.sendHeaderFooter(player, header, footer);
-            state.setHeaderFooter(header, footer);
-        }
-
-        hideOnlinePlayers(player, state);
     }
 
     public void clear(Player player) {
@@ -154,12 +170,24 @@ public final class TabListService extends CService {
         if (state == null) {
             return;
         }
-        if (player.isOnline()) {
-            packets.removeLayout(player, state);
+        removeLegacyLayout(player, state);
+        if (player.isOnline() && state.headerFooterChanged(Component.empty(), Component.empty())) {
             packets.sendHeaderFooter(player, Component.empty(), Component.empty());
         }
-        state.setSlotCount(0);
         state.setHeaderFooter(Component.empty(), Component.empty());
+    }
+
+    private void removeLegacyLayout(Player viewer, PlayerTabState state) {
+        if (state.slotCount() == 0) return;
+        state.setSlotCount(0);
+        if (!viewer.isOnline()) return;
+
+        packets.removeLayout(viewer, state);
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (viewer.canSee(online) && viewer.isListed(online)) {
+                packets.setPlayerListed(viewer, online.getUniqueId(), true);
+            }
+        }
     }
 
     public void handleQuit(Player player) {
@@ -172,10 +200,7 @@ public final class TabListService extends CService {
         }
     }
 
-    private void hideOnlinePlayers(Player viewer, PlayerTabState state) {
-        if (state.slotCount() <= 0) {
-            return;
-        }
+    private void hideOnlinePlayers(Player viewer) {
         for (Player online : Bukkit.getOnlinePlayers()) {
             packets.hidePlayer(viewer, online.getUniqueId());
         }
