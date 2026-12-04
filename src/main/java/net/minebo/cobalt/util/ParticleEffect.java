@@ -24,8 +24,8 @@ public enum ParticleEffect {
     ENCHANTED_HIT(Particle.ENCHANTED_HIT),
     SMOKE(Particle.SMOKE),
     LARGE_SMOKE(Particle.LARGE_SMOKE),
-    EFFECT(Particle.EFFECT),
-    INSTANT_EFFECT(Particle.INSTANT_EFFECT),
+    EFFECT(Particle.EFFECT, Particle.Spell.class),
+    INSTANT_EFFECT(Particle.INSTANT_EFFECT, Particle.Spell.class),
     ENTITY_EFFECT(Particle.ENTITY_EFFECT, Color.class),
     WITCH(Particle.WITCH),
     DRIPPING_WATER(Particle.DRIPPING_WATER),
@@ -47,7 +47,7 @@ public enum ParticleEffect {
     BLOCK(Particle.BLOCK, BlockData.class),
     RAIN(Particle.RAIN),
     ELDER_GUARDIAN(Particle.ELDER_GUARDIAN),
-    DRAGON_BREATH(Particle.DRAGON_BREATH),
+    DRAGON_BREATH(Particle.DRAGON_BREATH, Float.class),
     END_ROD(Particle.END_ROD),
     DAMAGE_INDICATOR(Particle.DAMAGE_INDICATOR),
     SWEEP_ATTACK(Particle.SWEEP_ATTACK),
@@ -64,7 +64,7 @@ public enum ParticleEffect {
     CAMPFIRE_COSY_SMOKE(Particle.CAMPFIRE_COSY_SMOKE),
     CAMPFIRE_SIGNAL_SMOKE(Particle.CAMPFIRE_SIGNAL_SMOKE),
     COMPOSTER(Particle.COMPOSTER),
-    FLASH(Particle.FLASH),
+    FLASH(Particle.FLASH, Color.class),
     FALLING_LAVA(Particle.FALLING_LAVA),
     LANDING_LAVA(Particle.LANDING_LAVA),
     FALLING_WATER(Particle.FALLING_WATER),
@@ -105,6 +105,7 @@ public enum ParticleEffect {
     SHRIEK(Particle.SHRIEK, Integer.class),
     CHERRY_LEAVES(Particle.CHERRY_LEAVES),
     PALE_OAK_LEAVES(Particle.PALE_OAK_LEAVES),
+    TINTED_LEAVES(Particle.TINTED_LEAVES, Color.class),
     EGG_CRACK(Particle.EGG_CRACK),
     DUST_PLUME(Particle.DUST_PLUME),
     WHITE_SMOKE(Particle.WHITE_SMOKE),
@@ -119,11 +120,13 @@ public enum ParticleEffect {
     ITEM_COBWEB(Particle.ITEM_COBWEB),
     DUST_PILLAR(Particle.DUST_PILLAR, BlockData.class),
     BLOCK_CRUMBLE(Particle.BLOCK_CRUMBLE, BlockData.class),
-    TRAIL(Particle.TRAIL), // Takes Particle.Trail data, so spawn it with displayData.
+    FIREFLY(Particle.FIREFLY),
+    TRAIL(Particle.TRAIL, Particle.Trail.class),
     OMINOUS_SPAWNING(Particle.OMINOUS_SPAWNING),
     RAID_OMEN(Particle.RAID_OMEN),
     TRIAL_OMEN(Particle.TRIAL_OMEN),
-    BLOCK_MARKER(Particle.BLOCK_MARKER, BlockData.class);
+    BLOCK_MARKER(Particle.BLOCK_MARKER, BlockData.class),
+    COPPER_FIRE_FLAME(Particle.COPPER_FIRE_FLAME);
 
     private static final Map<String, ParticleEffect> NAME_MAP = new HashMap<>();
     private final Particle bukkitParticle;
@@ -171,17 +174,14 @@ public enum ParticleEffect {
         }
     }
 
-    // Only DUST and ENTITY_EFFECT take a color.
+    // For DUST, and the particles that take a Color: ENTITY_EFFECT, FLASH and TINTED_LEAVES.
     public void displayColor(Location location, org.bukkit.Color color, int amount, Player...players) {
         for (Player player : players) {
             if (bukkitParticle == Particle.DUST) {
                 DustOptions data = new DustOptions(color, 1.0F);
                 player.spawnParticle(Particle.DUST, location, amount, 0, 0, 0, 1.0, data);
-            } else if (bukkitParticle == Particle.ENTITY_EFFECT) {
-                float r = color.getRed() / 255F;
-                float g = color.getGreen() / 255F;
-                float b = color.getBlue() / 255F;
-                player.spawnParticle(Particle.ENTITY_EFFECT, location, amount, r, g, b, 1.0);
+            } else if (dataType == Color.class) {
+                player.spawnParticle(bukkitParticle, location, amount, 0, 0, 0, 1.0, color);
             }
         }
     }
@@ -219,7 +219,8 @@ public enum ParticleEffect {
         }
     }
 
-    // For particles with other data, e.g. SCULK_CHARGE (Float), SHRIEK (Integer) or TRAIL.
+    // For particles with other data, e.g. DRAGON_BREATH or SCULK_CHARGE (Float), SHRIEK (Integer),
+    // EFFECT or INSTANT_EFFECT (Particle.Spell) and TRAIL (Particle.Trail).
     public void displayData(Location location, Object data, int amount, Player...players) {
         for (Player player : players) {
             player.spawnParticle(bukkitParticle, location, amount, 0, 0, 0, 1.0, data);
