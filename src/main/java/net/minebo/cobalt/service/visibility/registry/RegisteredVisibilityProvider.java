@@ -1,22 +1,16 @@
 package net.minebo.cobalt.service.visibility.registry;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.service.visibility.VisibilityProvider;
 
+@RequiredArgsConstructor
+@Getter
+@Accessors(fluent = true)
 public final class RegisteredVisibilityProvider {
 
     private final VisibilityProvider provider;
     private final int weight;
 
-    public RegisteredVisibilityProvider(VisibilityProvider provider, int weight) {
-        this.provider = provider;
-        this.weight = weight;
-    }
-
-    public VisibilityProvider provider() {
-        return provider;
-    }
-
-    public int weight() {
-        return weight;
-    }
 }

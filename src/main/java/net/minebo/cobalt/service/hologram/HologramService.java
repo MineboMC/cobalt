@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.hologram;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.CobaltAPI;
@@ -22,16 +24,20 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.List;
 
+@Accessors(fluent = true)
 public final class HologramService extends CService {
 
+    @Getter
     private HologramRegistry registry;
     private HologramTracker tracker;
     private HologramPacketSender packets;
+    @Getter
     private HologramApi api;
     private HologramListener listener;
     private HologramStore store;
     private BukkitTask task;
     private BukkitTask updateTask;
+    @Getter
     private ClickableHolograms clickables;
 
     @Override
@@ -73,10 +79,6 @@ public final class HologramService extends CService {
         tracker.clear();
         registry.clear();
     }
-
-    public HologramApi api() { return api; }
-    public HologramRegistry registry() { return registry; }
-    public ClickableHolograms clickables() { return clickables; }
 
     public Hologram create(String id, Location location, List<String> lines, Boolean internal) {
         Hologram existing = registry.get(id);

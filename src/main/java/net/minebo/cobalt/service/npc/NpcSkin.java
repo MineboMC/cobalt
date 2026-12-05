@@ -1,5 +1,10 @@
 package net.minebo.cobalt.service.npc;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
+@Getter
+@Accessors(fluent = true)
 public final class NpcSkin {
 
     private final String value;
@@ -13,7 +18,4 @@ public final class NpcSkin {
     }
 
     public boolean isEmpty() { return value.isEmpty(); }
-    public String value() { return value; }
-    public String signature() { return signature; }
-    public String sourceName() { return sourceName; }
 }

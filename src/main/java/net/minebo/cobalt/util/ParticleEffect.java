@@ -1,5 +1,6 @@
 package net.minebo.cobalt.util;
 
+import lombok.Getter;
 import org.bukkit.*;
 import org.bukkit.Particle.DustOptions;
 import org.bukkit.Particle.DustTransition;
@@ -10,6 +11,7 @@ import org.bukkit.util.Vector;
 
 import java.util.*;
 
+@Getter
 public enum ParticleEffect {
 
     POOF(Particle.POOF),
@@ -149,14 +151,6 @@ public enum ParticleEffect {
 
     public String getName() {
         return name();
-    }
-
-    public Particle getBukkitParticle() {
-        return bukkitParticle;
-    }
-
-    public Class<?> getDataType() {
-        return dataType;
     }
 
     public static ParticleEffect fromName(String name) {

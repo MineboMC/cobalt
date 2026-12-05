@@ -1,10 +1,14 @@
 package net.minebo.cobalt.service.scheduler.cooldown;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.service.scheduler.SchedulerService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
+@Getter
+@Accessors(fluent = true)
 public abstract class Cooldown implements Listener {
 
     private SchedulerService scheduler;
@@ -23,10 +27,6 @@ public abstract class Cooldown implements Listener {
     }
 
     public void onExpire(Player player) {
-    }
-
-    public SchedulerService scheduler() {
-        return scheduler;
     }
 
     public void attach(SchedulerService scheduler) {

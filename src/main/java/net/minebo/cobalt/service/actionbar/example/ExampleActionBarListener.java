@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.actionbar.example;
 
+import lombok.RequiredArgsConstructor;
 import net.minebo.cobalt.service.actionbar.ActionBarService;
 import net.minebo.cobalt.util.Coloring;
 import org.bukkit.entity.Player;
@@ -11,13 +12,10 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import java.util.concurrent.TimeUnit;
 
 /** Shows a temporary kill message for 5 seconds before falling back to the provider's text. */
+@RequiredArgsConstructor
 public final class ExampleActionBarListener implements Listener {
 
     private final ActionBarService service;
-
-    public ExampleActionBarListener(ActionBarService service) {
-        this.service = service;
-    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent event) {

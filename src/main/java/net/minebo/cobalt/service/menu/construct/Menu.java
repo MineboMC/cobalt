@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.menu.construct;
 
+import lombok.Getter;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.menu.MenuService;
 import net.minebo.cobalt.util.Coloring;
@@ -29,6 +30,7 @@ public class Menu {
     public long autoUpdateInterval = 20L;
     public boolean updateAfterClick = true;
     public boolean nonCancelling = false;
+    @Getter
     private InventoryType type = InventoryType.CHEST;
     public final Map<Integer, SlotAccess> slotAccess = new ConcurrentHashMap<>();
     private final Map<UUID, GameMode> originalModes = new HashMap<>();
@@ -51,10 +53,6 @@ public class Menu {
     public Menu setSize(Integer size) {
         this.size = type == InventoryType.CHEST ? size : type.getDefaultSize();
         return this;
-    }
-
-    public InventoryType getType() {
-        return type;
     }
 
     public Menu setType(InventoryType type) {

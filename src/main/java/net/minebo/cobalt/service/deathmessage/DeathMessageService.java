@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.deathmessage;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.CService;
@@ -20,11 +22,13 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 
 import java.util.UUID;
 
+@Accessors(fluent = true)
 public final class DeathMessageService extends CService {
 
     private DeathTracker tracker;
     private DeathMessageProviderRegistry providers;
     private NameResolverRegistry resolvers;
+    @Getter
     private DeathMessageSettings settings;
     private DeathTrackingListener listener;
 
@@ -49,10 +53,6 @@ public final class DeathMessageService extends CService {
     public void onDisable() {
         HandlerList.unregisterAll(listener);
         tracker.clearAll();
-    }
-
-    public DeathMessageSettings settings() {
-        return settings;
     }
 
     /** Register (or override) the message shown for a category. Higher weight wins. */

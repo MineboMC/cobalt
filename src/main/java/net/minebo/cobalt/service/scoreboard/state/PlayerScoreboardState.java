@@ -1,5 +1,8 @@
 package net.minebo.cobalt.service.scoreboard.state;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 
 import java.util.ArrayList;
@@ -7,23 +10,19 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+@RequiredArgsConstructor
+@Accessors(fluent = true)
 public final class PlayerScoreboardState {
 
     public static final int MAX_LINES = 15;
     public static final String OBJECTIVE = "cobalt_sb";
 
+    @Getter
     private final UUID playerId;
     private boolean created;
+    @Getter
     private Component title = Component.empty();
     private final List<Component> lines = new ArrayList<>();
-
-    public PlayerScoreboardState(UUID playerId) {
-        this.playerId = playerId;
-    }
-
-    public UUID playerId() {
-        return playerId;
-    }
 
     public boolean isCreated() {
         return created;
@@ -31,10 +30,6 @@ public final class PlayerScoreboardState {
 
     public void setCreated(boolean created) {
         this.created = created;
-    }
-
-    public Component title() {
-        return title;
     }
 
     public void setTitle(Component title) {

@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.visibility.listener;
 
+import lombok.RequiredArgsConstructor;
 import net.minebo.cobalt.service.visibility.VisibilityService;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -8,13 +9,10 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+@RequiredArgsConstructor
 public final class VisibilityListener implements Listener {
 
     private final VisibilityService service;
-
-    public VisibilityListener(VisibilityService service) {
-        this.service = service;
-    }
 
     // Runs right away so hidden players never flash in on join.
     @EventHandler(priority = EventPriority.LOWEST)

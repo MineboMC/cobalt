@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.hologram;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -8,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Getter
+@Accessors(fluent = true)
 public final class Hologram {
 
     private final String id;
@@ -27,8 +31,6 @@ public final class Hologram {
         setLocation(location);
     }
 
-    public String id() { return id; }
-    public int baseEntityId() { return baseEntityId; }
     public int entityId(int line) { return baseEntityId + line; }
 
     public Location location() {
@@ -39,13 +41,16 @@ public final class Hologram {
 
     public void setLocation(Location location) {
         if (location == null || location.getWorld() == null) return;
-        this.worldName = location.getWorld().getName();
-        this.x = location.getX();
-        this.y = location.getY();
-        this.z = location.getZ();
+        setPosition(location.getWorld().getName(), location.getX(), location.getY(), location.getZ());
     }
 
-    public List<String> lines() { return lines; }
+    /** Works even when the world isn't loaded yet; {@link #location()} resolves it once it is. */
+    public void setPosition(String worldName, double x, double y, double z) {
+        this.worldName = worldName;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+    }
 
     public void setLines(List<String> lines) {
         this.lines.clear();
@@ -66,11 +71,8 @@ public final class Hologram {
         return true;
     }
 
-    public double lineSpacing() { return lineSpacing; }
     public void setLineSpacing(double lineSpacing) { this.lineSpacing = Math.max(0.1D, lineSpacing); }
-    public double viewDistance() { return viewDistance; }
     public void setViewDistance(double viewDistance) { this.viewDistance = Math.max(4.0D, viewDistance); }
-    public boolean internal() { return internal; }
     public void setInternal(boolean internal) { this.internal = internal; }
 
     public UUID lineUuid(int line) {

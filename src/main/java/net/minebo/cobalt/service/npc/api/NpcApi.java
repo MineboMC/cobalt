@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.npc.api;
 
+import lombok.RequiredArgsConstructor;
 import net.minebo.cobalt.service.npc.Npc;
 import net.minebo.cobalt.service.npc.NpcAction;
 import net.minebo.cobalt.service.npc.NpcActionType;
@@ -15,13 +16,10 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Collection;
 import java.util.UUID;
 
+@RequiredArgsConstructor
 public final class NpcApi {
 
     private final NpcService service;
-
-    public NpcApi(NpcService service) {
-        this.service = service;
-    }
 
     public Npc create(Location location, EntityType type, String name) {
         return service.create(location, type, name);

@@ -1,17 +1,17 @@
 package net.minebo.cobalt.service.hologram;
 
+import lombok.RequiredArgsConstructor;
+import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.hologram.registry.HologramRegistry;
 import net.minebo.cobalt.service.store.MemoryConfiguration;
 import net.minebo.cobalt.service.store.StoreService;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@RequiredArgsConstructor
 public final class HologramStore {
 
     private static final String COLLECTION = "holograms";
@@ -19,23 +19,17 @@ public final class HologramStore {
     private final StoreService store;
     private final HologramRegistry registry;
 
-    public HologramStore(StoreService store, HologramRegistry registry) {
-        this.store = store;
-        this.registry = registry;
-    }
-
     public void save(Hologram hologram) {
         YamlConfiguration data = MemoryConfiguration.empty();
         data.set("id", hologram.id());
         data.set("internal", hologram.internal());
         data.set("lineSpacing", hologram.lineSpacing());
         data.set("viewDistance", hologram.viewDistance());
-        Location location = hologram.location();
-        if (location != null && location.getWorld() != null) {
-            data.set("world", location.getWorld().getName());
-            data.set("x", location.getX());
-            data.set("y", location.getY());
-            data.set("z", location.getZ());
+        if (hologram.worldName() != null) {
+            data.set("world", hologram.worldName());
+            data.set("x", hologram.x());
+            data.set("y", hologram.y());
+            data.set("z", hologram.z());
         }
         data.set("lines", List.copyOf(hologram.lines()));
         store.save(COLLECTION, hologram.id(), data);
@@ -65,14 +59,13 @@ public final class HologramStore {
                 return null;
             }
             int entityId = registry.nextBaseEntityId();
-            World world = Bukkit.getWorld(section.getString("world", "world"));
-            Location location = new Location(
-                    world,
+            Hologram hologram = new Hologram(id, entityId, null);
+            hologram.setPosition(
+                    section.getString("world", "world"),
                     section.getDouble("x"),
                     section.getDouble("y"),
                     section.getDouble("z")
             );
-            Hologram hologram = new Hologram(id, entityId, location);
             hologram.setInternal(section.getBoolean("internal", false));
             hologram.setLineSpacing(section.getDouble("lineSpacing", 0.28D));
             hologram.setViewDistance(section.getDouble("viewDistance", 32.0D));
@@ -80,6 +73,7 @@ public final class HologramStore {
             hologram.setLines(lines == null ? new ArrayList<>() : lines);
             return hologram;
         } catch (Exception exception) {
+            Cobalt.getInstance().getLogger().warning("[Holograms] Could not load hologram " + section.getName() + ": " + exception);
             return null;
         }
     }

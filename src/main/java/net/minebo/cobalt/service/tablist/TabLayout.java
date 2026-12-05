@@ -1,8 +1,11 @@
 package net.minebo.cobalt.service.tablist;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 import net.minebo.cobalt.util.Coloring;
 
+@Accessors(fluent = true)
 public final class TabLayout {
 
     public static final int MAX_COLUMNS = 4;
@@ -12,6 +15,7 @@ public final class TabLayout {
     public static final int COLUMNS = MAX_COLUMNS;
     public static final int SLOT_COUNT = MAX_SLOTS;
 
+    @Getter
     private final int columns;
     private final TabSlot[] slots;
 
@@ -25,10 +29,6 @@ public final class TabLayout {
         for (int index = 0; index < slots.length; index++) {
             this.slots[index] = TabSlot.EMPTY;
         }
-    }
-
-    public int columns() {
-        return columns;
     }
 
     public int rows() {

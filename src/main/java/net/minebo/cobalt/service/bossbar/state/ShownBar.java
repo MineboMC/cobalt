@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.bossbar.state;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.minebo.cobalt.service.bossbar.BossBarProvider;
@@ -8,6 +10,8 @@ import org.bukkit.entity.Player;
 import java.util.EnumSet;
 import java.util.Objects;
 
+@Getter
+@Accessors(fluent = true)
 public final class ShownBar {
 
     private static final Component EMPTY = Component.empty();
@@ -54,22 +58,6 @@ public final class ShownBar {
             return 0.0F;
         }
         return Math.min(1.0F, health);
-    }
-
-    public Component title() {
-        return title;
-    }
-
-    public float health() {
-        return health;
-    }
-
-    public BossBar.Color color() {
-        return color;
-    }
-
-    public BossBar.Overlay overlay() {
-        return overlay;
     }
 
     public EnumSet<BossBar.Flag> flags() {

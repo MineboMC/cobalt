@@ -45,7 +45,7 @@ public final class RebootService extends CService {
 
     private long warnedFor = -1L;
     private final Set<Integer> announced = new HashSet<>();
-    private boolean rebooting;
+    public boolean rebooting;
 
     private final RebootBossBarProvider bossBar = new RebootBossBarProvider(this);
     private boolean bossBarShown;

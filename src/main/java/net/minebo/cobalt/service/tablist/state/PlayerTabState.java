@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.tablist.state;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 import net.minebo.cobalt.service.tablist.TabSlot;
 
@@ -7,15 +9,20 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
 
+@Accessors(fluent = true)
 public final class PlayerTabState {
 
     public static final int MAX_SLOTS = 80;
 
+    @Getter
     private final UUID playerId;
     private final UUID[] slotIds;
     private final TabSlot[] slots;
+    @Getter
     private volatile int slotCount;
+    @Getter
     private Component header = Component.empty();
+    @Getter
     private Component footer = Component.empty();
     private boolean applied;
 
@@ -29,14 +36,6 @@ public final class PlayerTabState {
             );
             this.slots[index] = TabSlot.EMPTY;
         }
-    }
-
-    public UUID playerId() {
-        return playerId;
-    }
-
-    public int slotCount() {
-        return slotCount;
     }
 
     public void setSlotCount(int slotCount) {
@@ -53,14 +52,6 @@ public final class PlayerTabState {
 
     public void setSlot(int index, TabSlot slot) {
         slots[index] = slot == null ? TabSlot.EMPTY : slot;
-    }
-
-    public Component header() {
-        return header;
-    }
-
-    public Component footer() {
-        return footer;
     }
 
     public boolean headerFooterChanged(Component header, Component footer) {

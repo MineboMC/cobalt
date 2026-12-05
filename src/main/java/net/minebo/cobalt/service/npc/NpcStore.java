@@ -1,10 +1,9 @@
 package net.minebo.cobalt.service.npc;
 
+import lombok.RequiredArgsConstructor;
+import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.store.MemoryConfiguration;
 import net.minebo.cobalt.service.store.StoreService;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
@@ -14,17 +13,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
+@RequiredArgsConstructor
 public final class NpcStore {
 
     private static final String COLLECTION = "npcs";
 
     private final StoreService store;
     private final NpcRegistry registry;
-
-    public NpcStore(StoreService store, NpcRegistry registry) {
-        this.store = store;
-        this.registry = registry;
-    }
 
     public void save(Npc npc) {
         YamlConfiguration data = MemoryConfiguration.empty();
@@ -33,14 +28,13 @@ public final class NpcStore {
         data.set("name", npc.name());
         data.set("displayName", npc.displayName());
         data.set("type", npc.type().name());
-        Location location = npc.location();
-        if (location != null && location.getWorld() != null) {
-            data.set("world", location.getWorld().getName());
-            data.set("x", location.getX());
-            data.set("y", location.getY());
-            data.set("z", location.getZ());
-            data.set("yaw", location.getYaw());
-            data.set("pitch", location.getPitch());
+        if (npc.worldName() != null) {
+            data.set("world", npc.worldName());
+            data.set("x", npc.x());
+            data.set("y", npc.y());
+            data.set("z", npc.z());
+            data.set("yaw", npc.yaw());
+            data.set("pitch", npc.pitch());
         }
         data.set("pose", npc.pose().name());
         data.set("hideName", true);
@@ -91,16 +85,15 @@ public final class NpcStore {
             UUID profileId = UUID.fromString(section.getString("profileId", UUID.randomUUID().toString()));
             String name = section.getString("name", "NPC");
             EntityType type = EntityType.valueOf(section.getString("type", "PLAYER"));
-            World world = Bukkit.getWorld(section.getString("world", "world"));
-            Location location = new Location(
-                    world,
+            Npc npc = new Npc(id, entityId, profileId, name, type, null);
+            npc.setPosition(
+                    section.getString("world", "world"),
                     section.getDouble("x"),
                     section.getDouble("y"),
                     section.getDouble("z"),
                     (float) section.getDouble("yaw"),
                     (float) section.getDouble("pitch")
             );
-            Npc npc = new Npc(id, entityId, profileId, name, type, location);
             npc.setDisplayName(section.getString("displayName", name));
             List<String> hologramLines = section.getStringList("hologram.lines");
             if (hologramLines == null || hologramLines.isEmpty()) {
@@ -142,6 +135,7 @@ public final class NpcStore {
             }
             return npc;
         } catch (Exception exception) {
+            Cobalt.getInstance().getLogger().warning("[NPCs] Could not load NPC " + section.getName() + ": " + exception);
             return null;
         }
     }

@@ -1,36 +1,13 @@
 package net.minebo.cobalt.service.scheduler.timer;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
+
 import java.util.UUID;
 
-public final class TimerEntry {
-
-    private final String timerId;
-    private final UUID playerId;
-    private final long expireAt;
-    private final boolean global;
-
-    public TimerEntry(String timerId, UUID playerId, long expireAt, boolean global) {
-        this.timerId = timerId;
-        this.playerId = playerId;
-        this.expireAt = expireAt;
-        this.global = global;
-    }
-
-    public String timerId() {
-        return timerId;
-    }
-
-    public UUID playerId() {
-        return playerId;
-    }
-
-    public long expireAt() {
-        return expireAt;
-    }
-
-    public boolean global() {
-        return global;
-    }
+@Accessors(fluent = true)
+public record TimerEntry(String timerId, UUID playerId, long expireAt, boolean global) {
 
     public long remainingMillis() {
         return Math.max(0L, expireAt - System.currentTimeMillis());

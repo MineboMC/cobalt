@@ -1,5 +1,8 @@
 package net.minebo.cobalt.service.command.flag;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -20,6 +23,8 @@ import java.util.stream.Collectors;
  * completion is {@code @flags}, which is also the default for the parameter. Add {@code @Optional}
  * when the command only takes flags and no text.
  */
+@Getter
+@Accessors(fluent = true)
 public final class CommandFlags {
 
     private static final CommandFlags EMPTY = new CommandFlags(Set.of(), "");
@@ -72,14 +77,6 @@ public final class CommandFlags {
 
     public boolean has(String flag) {
         return flags.contains(flag.toLowerCase());
-    }
-
-    public Set<String> flags() {
-        return flags;
-    }
-
-    public String text() {
-        return text;
     }
 
     public String textOr(String fallback) {

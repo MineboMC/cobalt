@@ -1,10 +1,14 @@
 package net.minebo.cobalt.service.nametag;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.util.Objects;
 
+@Getter
+@Accessors(fluent = true)
 public final class Nametag {
 
     public static final Nametag EMPTY = new Nametag("", "", true);
@@ -60,26 +64,6 @@ public final class Nametag {
 
     public static Nametag hidden() {
         return new Nametag("", "", false);
-    }
-
-    public String prefix() {
-        return prefix;
-    }
-
-    public String suffix() {
-        return suffix;
-    }
-
-    public boolean visible() {
-        return visible;
-    }
-
-    public NamedTextColor color() {
-        return color;
-    }
-
-    public Component name() {
-        return name;
     }
 
     /** Draws the player's name as this instead, so it can take hex colors and gradients. */

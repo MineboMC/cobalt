@@ -3,6 +3,8 @@ package net.minebo.cobalt.service.npc;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.player.TextureProperty;
 import com.github.retrooper.packetevents.protocol.player.User;
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -19,6 +21,7 @@ import net.minebo.cobalt.service.hologram.HologramService;
 import net.minebo.cobalt.service.store.StoreService;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
@@ -26,17 +29,22 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.List;
 import java.util.UUID;
 
+@Accessors(fluent = true)
 public final class NpcService extends CService {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
+    @Getter
     private NpcRegistry registry;
+    @Getter
     private NpcSelection selection;
     private NpcPacketSender packets;
     private NpcVisibility visibility;
     private NpcLookTracker looks;
+    @Getter
     private NpcApi api;
     private NpcStore store;
+    @Getter
     private HologramService holograms;
     private NpcBukkitListener bukkitListener;
     private NpcInteractListener packetListener;
@@ -75,22 +83,6 @@ public final class NpcService extends CService {
             hideAll(npc);
         }
         PacketEvents.getAPI().getEventManager().unregisterListener(packetListener);
-    }
-
-    public NpcApi api() {
-        return api;
-    }
-
-    public NpcRegistry registry() {
-        return registry;
-    }
-
-    public NpcSelection selection() {
-        return selection;
-    }
-
-    public HologramService holograms() {
-        return holograms;
     }
 
     public Hologram nameHologram(Npc npc) {
@@ -435,6 +427,14 @@ public final class NpcService extends CService {
             hide(player, npc);
         }
         tickViewers();
+    }
+
+    public void handleWorldLoad(World world) {
+        for (Npc npc : registry.all()) {
+            if (world.getName().equals(npc.worldName())) {
+                syncNameHologram(npc);
+            }
+        }
     }
 
     private void applySkinFromPlayer(Npc npc, Player source) {

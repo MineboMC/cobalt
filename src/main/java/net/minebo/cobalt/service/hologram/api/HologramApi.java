@@ -1,14 +1,16 @@
 package net.minebo.cobalt.service.hologram.api;
 
+import lombok.RequiredArgsConstructor;
 import net.minebo.cobalt.service.hologram.Hologram;
 import net.minebo.cobalt.service.hologram.HologramService;
 import org.bukkit.Location;
+
 import java.util.Collection;
 import java.util.List;
 
+@RequiredArgsConstructor
 public final class HologramApi {
     private final HologramService service;
-    public HologramApi(HologramService service) { this.service = service; }
 
     public Hologram create(String id, Location location, List<String> lines) {
         return service.create(id, location, lines);

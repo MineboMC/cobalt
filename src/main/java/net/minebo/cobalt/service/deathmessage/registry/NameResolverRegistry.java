@@ -1,20 +1,18 @@
 package net.minebo.cobalt.service.deathmessage.registry;
 
+import lombok.RequiredArgsConstructor;
 import net.minebo.cobalt.service.deathmessage.PlayerNameResolver;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+@RequiredArgsConstructor
 public final class NameResolverRegistry {
 
     private record Entry(PlayerNameResolver resolver, int weight) {}
 
     private final List<Entry> entries = new CopyOnWriteArrayList<>();
     private final PlayerNameResolver fallback;
-
-    public NameResolverRegistry(PlayerNameResolver fallback) {
-        this.fallback = fallback;
-    }
 
     public void register(PlayerNameResolver resolver, int weight) {
         if (resolver == null) {

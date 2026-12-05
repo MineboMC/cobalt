@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.deathmessage;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.service.deathmessage.tracker.DamageLog;
 
 import java.util.ArrayList;
@@ -9,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+@Getter
+@Accessors(fluent = true)
 public final class DeathContext {
 
     private final UUID victim;
@@ -52,14 +56,9 @@ public final class DeathContext {
         return new DeathContext(victim, killingBlow, category, immutableContributions, killer, List.copyOf(assists));
     }
 
-    public UUID victim() { return victim; }
-    public DamageRecord killingBlow() { return killingBlow; }
-    public DeathCauseCategory category() { return category; }
-
     /** Total damage dealt by each attacking player during the tracking window, highest first. */
     public Map<UUID, Double> contributions() { return contributions; }
 
-    public UUID killer() { return killer; }
     public boolean hasKiller() { return killer != null; }
 
     /** Players who damaged the victim but aren't credited with the kill. */

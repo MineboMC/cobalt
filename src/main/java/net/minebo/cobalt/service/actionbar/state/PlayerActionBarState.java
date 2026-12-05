@@ -1,34 +1,26 @@
 package net.minebo.cobalt.service.actionbar.state;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 
 import java.util.UUID;
 
+@RequiredArgsConstructor
+@Accessors(fluent = true)
 public final class PlayerActionBarState {
 
+    @Getter
     private final UUID playerId;
 
+    @Getter
     private Component lastSent;
+    @Getter
     private long lastSentAt;
 
     private Component temporary;
     private long temporaryUntil;
-
-    public PlayerActionBarState(UUID playerId) {
-        this.playerId = playerId;
-    }
-
-    public UUID playerId() {
-        return playerId;
-    }
-
-    public Component lastSent() {
-        return lastSent;
-    }
-
-    public long lastSentAt() {
-        return lastSentAt;
-    }
 
     public void markSent(Component component, long now) {
         this.lastSent = component;

@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.store;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.CService;
 import org.bukkit.configuration.ConfigurationSection;
@@ -7,6 +9,8 @@ import org.bukkit.configuration.ConfigurationSection;
 import java.io.File;
 import java.util.Set;
 
+@Getter
+@Accessors(fluent = true)
 public final class StoreService extends CService {
 
     private StoreBackend backend;
@@ -26,10 +30,6 @@ public final class StoreService extends CService {
         if (backend != null) {
             backend.flush();
         }
-    }
-
-    public StoreBackend backend() {
-        return backend;
     }
 
     public void setBackend(StoreBackend backend) {

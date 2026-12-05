@@ -1,9 +1,11 @@
 package net.minebo.cobalt.util;
 
+import lombok.Getter;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.enchantments.EnchantmentTarget;
 import org.bukkit.inventory.ItemStack;
 
+@Getter
 public enum EnchantmentWrapper {
     PROTECTION_ENVIRONMENTAL("Protection", new String[]{"p", "prot", "protect"}),
     PROTECTION_FIRE("Fire Protection", new String[]{"fp", "fprot", "fireprot", "fireprotection", "firep"}),
@@ -106,11 +108,4 @@ public enum EnchantmentWrapper {
         throw new IllegalArgumentException("Invalid enchantment given for parsing.");
     }
 
-    public String getFriendlyName() {
-        return this.friendlyName;
-    }
-
-    public String[] getParse() {
-        return this.parse;
-    }
 }

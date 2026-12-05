@@ -1,5 +1,8 @@
 package net.minebo.cobalt.service.deathmessage.event;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.service.deathmessage.DeathContext;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
@@ -11,19 +14,14 @@ import org.bukkit.event.HandlerList;
  * message itself — register a
  * {@link net.minebo.cobalt.service.deathmessage.DeathMessageProvider} for that.
  */
+@RequiredArgsConstructor
+@Getter
+@Accessors(fluent = true)
 public final class PlayerDeathContributionEvent extends Event {
 
     private static final HandlerList HANDLERS = new HandlerList();
 
     private final DeathContext context;
-
-    public PlayerDeathContributionEvent(DeathContext context) {
-        this.context = context;
-    }
-
-    public DeathContext context() {
-        return context;
-    }
 
     @Override
     public HandlerList getHandlers() {

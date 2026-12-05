@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.projectile.event;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import net.minebo.cobalt.service.projectile.ActiveProjectile;
 import net.minebo.cobalt.service.projectile.ProjectileHit;
 import org.bukkit.entity.Entity;
@@ -14,20 +16,16 @@ import org.bukkit.event.HandlerList;
  * hit is cancelled the projectile passes through that entity; when a block hit is cancelled the
  * projectile is removed silently.
  */
+@RequiredArgsConstructor
 public final class CobaltProjectileHitEvent extends Event implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
 
+    @Getter
     private final ActiveProjectile projectile;
+    @Getter
     private final ProjectileHit hit;
     private boolean cancelled;
 
-    public CobaltProjectileHitEvent(ActiveProjectile projectile, ProjectileHit hit) {
-        this.projectile = projectile;
-        this.hit = hit;
-    }
-
-    public ActiveProjectile getProjectile() { return projectile; }
-    public ProjectileHit getHit() { return hit; }
     public Entity getShooter() { return projectile.shooter(); }
 
     @Override public boolean isCancelled() { return cancelled; }

@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.reboot.provider;
 
+import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.minebo.cobalt.service.bossbar.BossBarProvider;
@@ -8,13 +9,10 @@ import net.minebo.cobalt.service.scheduler.TimeFormat;
 import net.minebo.cobalt.util.Coloring;
 import org.bukkit.entity.Player;
 
+@RequiredArgsConstructor
 public final class RebootBossBarProvider implements BossBarProvider {
 
     private final RebootService service;
-
-    public RebootBossBarProvider(RebootService service) {
-        this.service = service;
-    }
 
     @Override
     public Component getTitle(Player player) {

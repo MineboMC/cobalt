@@ -1,5 +1,10 @@
 package net.minebo.cobalt.service.npc;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
+@Getter
+@Accessors(fluent = true)
 public final class NpcAction {
 
     private final NpcActionType type;
@@ -10,6 +15,4 @@ public final class NpcAction {
         this.value = value == null ? "" : value;
     }
 
-    public NpcActionType type() { return type; }
-    public String value() { return value; }
 }

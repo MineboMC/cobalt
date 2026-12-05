@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.npc;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -9,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Getter
+@Accessors(fluent = true)
 public final class Npc {
 
     private final UUID id;
@@ -52,11 +56,6 @@ public final class Npc {
         setLocation(location);
     }
 
-    public UUID id() { return id; }
-    public int entityId() { return entityId; }
-    public UUID profileId() { return profileId; }
-    public String name() { return name; }
-
     public void setName(String name) {
         this.name = name == null || name.isEmpty() ? "NPC" : name;
     }
@@ -72,8 +71,6 @@ public final class Npc {
         }
     }
 
-    public List<String> hologramLines() { return hologramLines; }
-
     public void setHologramLines(List<String> lines) {
         hologramLines.clear();
         if (lines != null) {
@@ -83,8 +80,6 @@ public final class Npc {
             this.displayName = hologramLines.get(0);
         }
     }
-
-    public EntityType type() { return type; }
 
     public void setType(EntityType type) {
         this.type = type == null ? EntityType.PLAYER : type;
@@ -104,17 +99,19 @@ public final class Npc {
 
     public void setLocation(Location location) {
         if (location == null || location.getWorld() == null) return;
-        this.worldName = location.getWorld().getName();
-        this.x = location.getX();
-        this.y = location.getY();
-        this.z = location.getZ();
-        this.yaw = location.getYaw();
-        this.pitch = location.getPitch();
+        setPosition(location.getWorld().getName(), location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
     }
 
-    public float yaw() { return yaw; }
-    public float pitch() { return pitch; }
-    public NpcPose pose() { return pose; }
+    /** Works even when the world isn't loaded yet; {@link #location()} resolves it once it is. */
+    public void setPosition(String worldName, double x, double y, double z, float yaw, float pitch) {
+        this.worldName = worldName;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.yaw = yaw;
+        this.pitch = pitch;
+    }
+
     public void setPose(NpcPose pose) { this.pose = pose == null ? NpcPose.STANDING : pose; }
 
     public NpcSkinMode skinMode() { return isPlayerNpc() ? skinMode : NpcSkinMode.NONE; }
@@ -126,8 +123,6 @@ public final class Npc {
         }
         this.skinMode = skinMode == null ? NpcSkinMode.VIEWER : skinMode;
     }
-
-    public NpcSkin skin() { return skin; }
 
     public void setSkin(NpcSkin skin) {
         if (!isPlayerNpc()) {
@@ -143,16 +138,10 @@ public final class Npc {
         }
     }
 
-    public boolean hideName() { return hideName; }
     public void setHideName(boolean hideName) { this.hideName = hideName; }
-    public boolean lookAtPlayers() { return lookAtPlayers; }
     public void setLookAtPlayers(boolean lookAtPlayers) { this.lookAtPlayers = lookAtPlayers; }
-    public double lookDistance() { return lookDistance; }
     public void setLookDistance(double lookDistance) { this.lookDistance = Math.max(1.0D, lookDistance); }
-    public double viewDistance() { return viewDistance; }
     public void setViewDistance(double viewDistance) { this.viewDistance = Math.max(1.0D, viewDistance); }
-    public NpcEquipment equipment() { return equipment; }
-    public List<NpcAction> actions() { return actions; }
 
     public boolean removeAction(int index) {
         if (index < 0 || index >= actions.size()) return false;

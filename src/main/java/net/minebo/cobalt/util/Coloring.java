@@ -67,6 +67,9 @@ public class Coloring {
 
         text = text.replace('§', '&');
 
+        // Spigot hex: &x&R&R&G&G&B&B -> <#RRGGBB>, otherwise "&x" is left in the text.
+        text = text.replaceAll("(?i)&x&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])", "<#$1$2$3$4$5$6>");
+
         // Hex: &#RRGGBB or bare #RRGGBB -> <#RRGGBB>.
         // The lookbehind skips hex values that are already inside a MiniMessage tag,
         // e.g. <#ff0000>, <color:#ff0000>, <gradient:#ff0000:#00ff00>.

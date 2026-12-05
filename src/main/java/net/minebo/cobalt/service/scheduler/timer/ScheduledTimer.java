@@ -1,9 +1,13 @@
 package net.minebo.cobalt.service.scheduler.timer;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.service.scheduler.SchedulerService;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
+@Getter
+@Accessors(fluent = true)
 public abstract class ScheduledTimer implements Listener {
 
     private SchedulerService scheduler;
@@ -24,10 +28,6 @@ public abstract class ScheduledTimer implements Listener {
     }
 
     public void onCancel(Player player) {
-    }
-
-    public SchedulerService scheduler() {
-        return scheduler;
     }
 
     public void attach(SchedulerService scheduler) {

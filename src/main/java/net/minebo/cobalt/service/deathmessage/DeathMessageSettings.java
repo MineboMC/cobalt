@@ -1,5 +1,10 @@
 package net.minebo.cobalt.service.deathmessage;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
+@Getter
+@Accessors(fluent = true)
 public final class DeathMessageSettings {
 
     private boolean hideWeapons = false;
@@ -8,13 +13,10 @@ public final class DeathMessageSettings {
     private long assistWindowMillis = 30_000L;
     private double minimumAssistDamage = 1.0D;
 
-    public boolean hideWeapons() { return hideWeapons; }
     public void setHideWeapons(boolean hideWeapons) { this.hideWeapons = hideWeapons; }
 
-    public boolean broadcastGlobally() { return broadcastGlobally; }
     public void setBroadcastGlobally(boolean broadcastGlobally) { this.broadcastGlobally = broadcastGlobally; }
 
-    public boolean showAssists() { return showAssists; }
     public void setShowAssists(boolean showAssists) { this.showAssists = showAssists; }
 
     /** How far back to look for contributing damage when a player dies. */

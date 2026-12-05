@@ -1,5 +1,7 @@
 package net.minebo.cobalt.service.projectile;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.service.projectile.event.CobaltProjectileHitEvent;
 import net.minebo.cobalt.service.projectile.trail.Trail;
 import org.bukkit.Bukkit;
@@ -21,16 +23,21 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+@Accessors(fluent = true)
 public final class ActiveProjectile {
 
     private static final int SHOOTER_GRACE_TICKS = 5;
     private static final int MAX_HITS_PER_TICK = 8;
     private static final double INSTANT_RANGE = 100;
 
+    @Getter
     private final UUID id = UUID.randomUUID();
     private final ProjectileService service;
+    @Getter
     private final ProjectileType type;
+    @Getter
     private final Entity shooter;
+    @Getter
     private final World world;
     private final Display display;
     private final Map<String, Object> metadata = new HashMap<>();
@@ -38,7 +45,9 @@ public final class ActiveProjectile {
 
     private Vector position;
     private Vector velocity;
+    @Getter
     private int ticksLived;
+    @Getter
     private double distanceTravelled;
     private int pierceLeft;
     private int bouncesLeft;
@@ -57,16 +66,10 @@ public final class ActiveProjectile {
         this.bouncesLeft = type.bounces;
     }
 
-    public UUID id() { return id; }
-    public ProjectileType type() { return type; }
-    public Entity shooter() { return shooter; }
-    public World world() { return world; }
     /** Null for an instant projectile. */
     public Display display() { return display; }
     public Location location() { return position.toLocation(world); }
     public Vector velocity() { return velocity.clone(); }
-    public int ticksLived() { return ticksLived; }
-    public double distanceTravelled() { return distanceTravelled; }
     public boolean isRemoved() { return removed; }
 
     public void setVelocity(Vector velocity) { this.velocity = velocity.clone(); }

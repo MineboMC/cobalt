@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.scoreboard.listener;
 
+import lombok.RequiredArgsConstructor;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.scoreboard.ScoreboardService;
 import org.bukkit.Bukkit;
@@ -10,13 +11,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+@RequiredArgsConstructor
 public final class ScoreboardListener implements Listener {
 
     private final ScoreboardService service;
-
-    public ScoreboardListener(ScoreboardService service) {
-        this.service = service;
-    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {

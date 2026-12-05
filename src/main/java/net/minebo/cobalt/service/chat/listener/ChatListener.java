@@ -1,6 +1,7 @@
 package net.minebo.cobalt.service.chat.listener;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
+import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -24,15 +25,12 @@ import java.util.regex.Pattern;
  * delivers its own messages (to other servers, say) gets them before any other plugin's legacy listener can
  * take the message over. Local channels are delivered on the modern event, which keeps signed chat working.
  */
+@RequiredArgsConstructor
 public final class ChatListener implements Listener {
 
     private final ChatService service;
     /** Local messages picked on the legacy event, waiting for the modern one. */
     private final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
-
-    public ChatListener(ChatService service) {
-        this.service = service;
-    }
 
     @SuppressWarnings("deprecation")
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)

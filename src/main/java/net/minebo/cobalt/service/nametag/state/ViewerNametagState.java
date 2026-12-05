@@ -1,23 +1,21 @@
 package net.minebo.cobalt.service.nametag.state;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 import net.minebo.cobalt.service.nametag.Nametag;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+@RequiredArgsConstructor
+@Accessors(fluent = true)
 public final class ViewerNametagState {
 
+    @Getter
     private final UUID viewerId;
     private final Map<UUID, Nametag> sent = new ConcurrentHashMap<>();
-
-    public ViewerNametagState(UUID viewerId) {
-        this.viewerId = viewerId;
-    }
-
-    public UUID viewerId() {
-        return viewerId;
-    }
 
     public Nametag get(UUID targetId) {
         return sent.get(targetId);
