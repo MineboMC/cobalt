@@ -7,7 +7,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 @RequiredArgsConstructor
 public final class ActionBarUpdateTask extends BukkitRunnable {
 
-    public static final long PERIOD_TICKS = 5L;
+    public static final long PERIOD_TICKS = 1L;
 
     private final ActionBarService service;
 
