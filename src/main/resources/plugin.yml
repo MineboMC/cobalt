@@ -4,8 +4,8 @@ version: '1.0-DEV'
 main: net.minebo.cobalt.Cobalt
 api-version: '1.18'
 softdepend: ["Apollo-Bukkit", "PlaceholderAPI"]
-# Unify bundles its own ACF. Plugins load ACF from whichever of the two loaded first, and Cobalt's
-# command API needs it to be Cobalt's copy, so Cobalt always goes first.
+# Tells the server that Cobalt holds packetevents so other plugins don't load their own copy of it.
+provides: [packetevents]
 loadbefore: ["unify-core"]
 website: "https://minebo.net"
 authors: ["Ian Rich"]
