@@ -194,12 +194,7 @@ public final class HologramService extends CService {
     public void refresh(Hologram hologram) {
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (tracker.isShown(viewer, hologram)) {
-                List<String> next;
-                if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
-                    next = List.copyOf(hologram.lines()).stream().map(l -> PlaceholderAPI.setPlaceholders(viewer, l)).toList();
-                } else {
-                    next = List.copyOf(hologram.lines());
-                }
+                List<String> next = render(viewer, hologram);
                 packets.update(viewer, hologram, tracker.lastLines(viewer, hologram), next);
                 tracker.setLastLines(viewer, hologram, next);
             }
@@ -249,8 +244,18 @@ public final class HologramService extends CService {
         }
     }
 
+    /** The hologram's lines as this viewer sees them: its own per-viewer lines, then PlaceholderAPI. */
+    private List<String> render(Player viewer, Hologram hologram) {
+        boolean papi = Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null;
+        var viewerLines = hologram.viewerLines();
+        return List.copyOf(hologram.lines()).stream().map(line -> {
+            if (viewerLines != null) line = viewerLines.apply(viewer, line);
+            return papi ? PlaceholderAPI.setPlaceholders(viewer, line) : line;
+        }).toList();
+    }
+
     private void show(Player viewer, Hologram hologram) {
-        List<String> lines = List.copyOf(hologram.lines());
+        List<String> lines = render(viewer, hologram);
         packets.spawn(viewer, hologram, lines);
         tracker.markShown(viewer, hologram);
         tracker.setLastLines(viewer, hologram, lines);

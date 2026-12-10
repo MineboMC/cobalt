@@ -5,10 +5,12 @@ import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiFunction;
 
 @Getter
 @Accessors(fluent = true)
@@ -24,6 +26,11 @@ public final class Hologram {
     private double viewDistance = 32.0D;
     private boolean internal;
     private final List<String> lines = new ArrayList<>();
+    /**
+     * Fills in each line for one viewer before it's sent, for things that differ per player. Runs
+     * on every refresh (every 5 ticks) for every viewer in range, so keep it cheap. Not saved.
+     */
+    private BiFunction<Player, String, String> viewerLines;
 
     public Hologram(String id, int baseEntityId, Location location) {
         this.id = id;
@@ -74,6 +81,7 @@ public final class Hologram {
     public void setLineSpacing(double lineSpacing) { this.lineSpacing = Math.max(0.1D, lineSpacing); }
     public void setViewDistance(double viewDistance) { this.viewDistance = Math.max(4.0D, viewDistance); }
     public void setInternal(boolean internal) { this.internal = internal; }
+    public void setViewerLines(BiFunction<Player, String, String> viewerLines) { this.viewerLines = viewerLines; }
 
     public UUID lineUuid(int line) {
         return UUID.nameUUIDFromBytes(("holo:" + id + ":" + line).getBytes());
