@@ -6,6 +6,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.minebo.cobalt.util.Coloring;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -27,6 +28,7 @@ public class Button {
 
     public Supplier<PotionType> potionType;
     public Supplier<UUID> skullOwner;
+    public Supplier<Boolean> glow;
 
     @Getter
     private long animationInterval = 0;
@@ -40,6 +42,7 @@ public class Button {
 
         this.potionType = () -> null;
         this.skullOwner = () -> null;
+        this.glow = () -> false;
     }
 
     public Button setName(String name) {
@@ -118,6 +121,32 @@ public class Button {
         return this;
     }
 
+    /** The enchanted shimmer, to mark what's selected or worn. */
+    public Button setGlow(boolean glow) {
+        this.glow = () -> glow;
+        return this;
+    }
+
+    public Button setGlow(Supplier<Boolean> glow) {
+        this.glow = glow;
+        return this;
+    }
+
+    /** For moving between menus and other harmless clicks. */
+    public static void playNeutral(Player player) {
+        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1f, 1f);
+    }
+
+    /** When something saved or changed. */
+    public static void playSuccess(Player player) {
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 2f);
+    }
+
+    /** When a click can't do anything, like a locked item or bad input. */
+    public static void playFail(Player player) {
+        player.playSound(player.getLocation(), Sound.BLOCK_GRASS_HIT, 1f, 0.1f);
+    }
+
     public Button setPotionType(PotionType potionType) {
         this.potionType = () -> potionType;
         return this;
@@ -178,6 +207,7 @@ public class Button {
             // Components rather than legacy strings so tags like <head> and <sprite> survive
             meta.displayName(text(name.get()));
             meta.lore(lines.get().stream().map(Button::text).toList());
+            if (Boolean.TRUE.equals(glow.get())) meta.setEnchantmentGlintOverride(true);
             item.setItemMeta(meta);
         }
 
