@@ -1,6 +1,7 @@
 package net.minebo.cobalt.service.menu.impl.menu;
 
 import lombok.Getter;
+import net.minebo.cobalt.service.menu.construct.MenuHolder;
 import net.minebo.cobalt.service.menu.construct.Button;
 import net.minebo.cobalt.service.menu.construct.Menu;
 import org.bukkit.Material;
@@ -21,6 +22,10 @@ public abstract class PaginatedMenu extends Menu {
     private int currentPage = 0;
     @Getter
     private int maxPages = 0;
+    /** How many page buttons there are in all, across every page. */
+    private int totalButtons = 0;
+    /** The size this build uses: displaySize, or less when {@link #isAutoSize()}. */
+    private int currentSize;
 
     public PaginatedMenu(int displaySize, Player player) {
         this(displaySize, player, true);
@@ -30,6 +35,28 @@ public abstract class PaginatedMenu extends Menu {
         this.displaySize = displaySize;
         this.player = player;
         this.autoUpdateOnOpen = autoUpdate;
+        this.currentSize = displaySize;
+    }
+
+    /**
+     * Shrinks the menu to as many rows as its page buttons need, between 3 rows and displaySize.
+     * A menu with more than one page stays at full height so it doesn't jump about while paging.
+     */
+    public boolean isAutoSize() {
+        return false;
+    }
+
+    /**
+     * Frames the menu with the placeholder material: page buttons go in the 7 inner columns, the
+     * header sits in the top border row and the page arrows in the bottom one. Inner slots with
+     * nothing in them stay empty rather than being filled.
+     */
+    public boolean isBordered() {
+        return false;
+    }
+
+    private int columns() {
+        return isBordered() ? 7 : 9;
     }
 
     public Map<Integer, Button> getPagesButtons(Player player) {
@@ -57,6 +84,7 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     private boolean updatePageCount(int size, int buttonsPerPage) {
+        totalButtons = size;
         maxPages = buttonsPerPage <= 0 ? 0 : Math.ceilDiv(size, buttonsPerPage);
         currentPage = Math.min(currentPage, Math.max(0, maxPages - 1));
         return maxPages > 0;
@@ -77,10 +105,12 @@ public abstract class PaginatedMenu extends Menu {
         List<Integer> positions = new ArrayList<>();
         int start = getButtonsStartAt();
         int perPage = getButtonsPerPage();
+        int columns = columns();
+        int offset = isBordered() ? 1 : 0;
 
         for (int i = 0; i < perPage; i++) {
-            int row = i / 9;
-            int col = i % 9;
+            int row = i / columns;
+            int col = i % columns + offset;
             positions.add((row + (start / 9)) * 9 + col);
         }
         return positions;
@@ -139,8 +169,9 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     public Pair<Integer, Integer> getPageButtonPositions() {
-        int lastRow = (displaySize / 9) - 1;
-        return new Pair<>(lastRow * 9, lastRow * 9 + 8);
+        int lastRow = (currentSize / 9) - 1;
+        // A border keeps its corners, so the arrows sit either side of the page info instead.
+        return isBordered() ? new Pair<>(lastRow * 9 + 3, lastRow * 9 + 5) : new Pair<>(lastRow * 9, lastRow * 9 + 8);
     }
 
     public int getButtonsStartAt() {
@@ -148,7 +179,7 @@ public abstract class PaginatedMenu extends Menu {
     }
 
     public int getButtonsPerPage() {
-        return displaySize - 18; // header + footer
+        return (displaySize / 9 - 2) * columns(); // header + footer rows
     }
 
     public Map<Integer, Button> getHeaderItems(Player player) {
@@ -173,15 +204,42 @@ public abstract class PaginatedMenu extends Menu {
         // Dynamic page content (recomputed each tick)
         getButtonsInRange(player).forEach(this::setButton);
 
-        // Navigation + page info
+        currentSize = displaySize;
+        if (isAutoSize()) {
+            int shown = maxPages > 1 ? getButtonsPerPage() : totalButtons;
+            int contentRows = Math.clamp(Math.ceilDiv(shown, columns()), 1, Math.max(1, displaySize / 9 - 2));
+            currentSize = (contentRows + 2) * 9;
+        }
+        setSize(currentSize);
+
+        // Navigation + page info, only when there's somewhere to go
         if (maxPages > 1) {
             Pair<Integer, Integer> pos = getPageButtonPositions();
-            setButton(pos.getFirst(), getPreviousPageButton());
-            setButton(pos.getSecond(), getNextPageButton());
-            setButton(displaySize / 2, createPageInfoButton());
+            if (currentPage > 0) setButton(pos.getFirst(), getPreviousPageButton());
+            if (currentPage < maxPages - 1) setButton(pos.getSecond(), getNextPageButton());
+            setButton(currentSize - 5, createPageInfoButton());
         }
 
-        fillEmpty(getPlaceholderMaterial(), hidePlaceholderName());
+        if (isBordered()) {
+            Button border = new Button().setMaterial(getPlaceholderMaterial());
+            if (hidePlaceholderName()) border.setName("");
+            int bottom = currentSize - 9;
+            for (int slot = 0; slot < currentSize; slot++) {
+                int col = slot % 9;
+                if (slot < 9 || slot >= bottom || col == 0 || col == 8) buttons.putIfAbsent(slot, border);
+            }
+        } else {
+            fillEmpty(getPlaceholderMaterial(), hidePlaceholderName());
+        }
+
+        // A click repaints the open inventory in place, which can't change its height. If the
+        // buttons now need a different number of rows, open it again at the new size.
+        if (isAutoSize()) {
+            MenuHolder holder = MenuHolder.of(player.getOpenInventory().getTopInventory());
+            if (holder != null && holder.getMenu() == this && holder.getInventory().getSize() != currentSize) {
+                openMenuLater(player);
+            }
+        }
     }
 
     @Override
