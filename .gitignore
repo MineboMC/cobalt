@@ -1,4 +1,9 @@
-# Maven
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Maven (legacy)
 target/
 dependency-reduced-pom.xml
 
