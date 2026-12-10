@@ -32,6 +32,9 @@ public class Formatting {
     /** Wrap text in these to keep it out of {@link #smallText(String)}, e.g. player names. The markers are removed. */
     public static final String NO_SMALL_START = "<nosmall>";
     public static final String NO_SMALL_END = "</nosmall>";
+    /** Wrap text in these to make just that part small with {@link #smallTags(String)}. {@link #smallText(String)} drops them. */
+    public static final String SMALL_START = "<small>";
+    public static final String SMALL_END = "</small>";
 
     private static final Map<Character, Character> SMALL = new HashMap<>();
     private static final String SMALL_FROM = "abcdefghijklmnopqrstuvwxyz";
@@ -76,12 +79,44 @@ public class Formatting {
                 i = Math.min(input.length(), end + NO_SMALL_END.length());
             } else if (input.startsWith(NO_SMALL_END, i)) {
                 i += NO_SMALL_END.length();
+            } else if (input.startsWith(SMALL_START, i)) {
+                i += SMALL_START.length();
+            } else if (input.startsWith(SMALL_END, i)) {
+                i += SMALL_END.length();
             } else {
                 char c = input.charAt(i++);
                 out.append(SMALL.getOrDefault(c, c));
             }
         }
         return out.toString();
+    }
+
+    /**
+     * Converts only the parts inside {@code <small>...</small>} (an unclosed tag runs to the end), the way
+     * {@link #smallText(String)} would, and leaves the rest alone. Small and nosmall markers are removed.
+     */
+    public static String smallTags(String input) {
+        if (input == null || input.isEmpty()) return input;
+        StringBuilder out = new StringBuilder(input.length());
+        int i = 0;
+        while (i < input.length()) {
+            int start = input.indexOf(SMALL_START, i);
+            if (start < 0) {
+                out.append(input, i, input.length());
+                break;
+            }
+            out.append(input, i, start);
+            int end = input.indexOf(SMALL_END, start + SMALL_START.length());
+            if (end < 0) end = input.length();
+            out.append(smallText(input.substring(start + SMALL_START.length(), end)));
+            i = Math.min(input.length(), end + SMALL_END.length());
+        }
+        return out.toString().replace(SMALL_END, "").replace(NO_SMALL_START, "").replace(NO_SMALL_END, "");
+    }
+
+    /** {@link #smallText(String)} when {@code all}, otherwise {@link #smallTags(String)}. */
+    public static String small(String input, boolean all) {
+        return all ? smallText(input) : smallTags(input);
     }
 
     public static List<String> smallText(List<String> input) {

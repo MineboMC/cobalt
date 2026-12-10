@@ -9,8 +9,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Cancel on the left, the subject in the middle, confirm on the right. Titled plainly "Confirm". */
+/**
+ * Cancel on the left, the subject in the middle, confirm on the right. Titled "CONFIRM" unless
+ * {@link #setTitle(String)} is called; the choice names can be changed with {@link #setChoiceNames}.
+ */
 public class ConfirmMenu extends Menu {
+
+    private final String question;
+    private final List<String> details;
+    private final Consumer<Player> onConfirm;
+    private final Consumer<Player> onCancel;
 
     public ConfirmMenu(String question, Consumer<Boolean> callback) {
         this(question, null, List.of(), player -> callback.accept(true), player -> callback.accept(false));
@@ -22,16 +30,24 @@ public class ConfirmMenu extends Menu {
      * @param details  extra lines on the confirm button, like a price or a warning
      */
     public ConfirmMenu(String question, Button subject, List<String> details, Consumer<Player> onConfirm, Consumer<Player> onCancel) {
-        setTitle("Confirm");
+        this.question = question;
+        this.details = details;
+        this.onConfirm = onConfirm;
+        this.onCancel = onCancel;
+        setTitle("CONFIRM");
         setSize(27);
+        if (subject != null) setButton(13, subject);
+        setChoiceNames("<green><bold>Confirm", "<red><bold>Cancel");
+    }
 
+    public ConfirmMenu setChoiceNames(String confirm, String cancel) {
         List<String> confirmLines = new ArrayList<>();
         if (question != null && !question.isBlank()) confirmLines.add("<gray>" + question);
         confirmLines.addAll(details);
 
-        setButton(11, choice(Material.RED_STAINED_GLASS_PANE, "<red><bold>Cancel", List.of(), onCancel));
-        if (subject != null) setButton(13, subject);
-        setButton(15, choice(Material.LIME_STAINED_GLASS_PANE, "<green><bold>Confirm", confirmLines, onConfirm));
+        setButton(11, choice(Material.RED_STAINED_GLASS_PANE, cancel, List.of(), onCancel));
+        setButton(15, choice(Material.LIME_STAINED_GLASS_PANE, confirm, confirmLines, onConfirm));
+        return this;
     }
 
     private static Button choice(Material material, String name, List<String> lines, Consumer<Player> action) {
