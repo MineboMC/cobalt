@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Cancel on the left, the subject in the middle, confirm on the right. Titled plainly "CONFIRM". */
+/** Cancel on the left, the subject in the middle, confirm on the right. Titled plainly "Confirm". */
 public class ConfirmMenu extends Menu {
 
     public ConfirmMenu(String question, Consumer<Boolean> callback) {
@@ -22,7 +22,7 @@ public class ConfirmMenu extends Menu {
      * @param details  extra lines on the confirm button, like a price or a warning
      */
     public ConfirmMenu(String question, Button subject, List<String> details, Consumer<Player> onConfirm, Consumer<Player> onCancel) {
-        setTitle("CONFIRM");
+        setTitle("Confirm");
         setSize(27);
 
         List<String> confirmLines = new ArrayList<>();
