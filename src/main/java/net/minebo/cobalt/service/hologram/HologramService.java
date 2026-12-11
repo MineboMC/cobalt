@@ -6,7 +6,6 @@ import me.clip.placeholderapi.PlaceholderAPI;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.CobaltAPI;
 import net.minebo.cobalt.service.CService;
-import net.minebo.cobalt.service.command.defaults.command.HologramCommand;
 import net.minebo.cobalt.service.hologram.api.HologramApi;
 import net.minebo.cobalt.service.hologram.clickable.ClickableHolograms;
 import net.minebo.cobalt.service.hologram.listener.HologramListener;
@@ -22,6 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.IOException;
 import java.util.List;
 
 @Accessors(fluent = true)
@@ -112,10 +112,23 @@ public final class HologramService extends CService {
     }
 
     public void delete(Hologram hologram) {
-        hideAll(hologram);
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
+        unregister(hologram);
         if (store != null) {
             store.delete(hologram);
         }
+    }
+
+    public void removeInternal(Hologram hologram) {
+        if (hologram.internal() && byId(hologram.id()) == hologram) {
+            unregister(hologram);
+        }
+    }
+
+    private void unregister(Hologram hologram) {
+        hideAll(hologram);
         registry.remove(hologram.id());
     }
 
@@ -131,9 +144,28 @@ public final class HologramService extends CService {
     }
 
     public void save(Hologram hologram) {
-        if (store != null && hologram != null && !hologram.internal()) {
+        if (store != null && hologram != null && !hologram.internal() && byId(hologram.id()) == hologram) {
             store.save(hologram);
         }
+    }
+
+    public void reload() throws IOException {
+        if (store == null) {
+            throw new IOException("No hologram store is configured.");
+        }
+        List<Hologram> loaded = store.reload();
+        for (Hologram hologram : List.copyOf(registry.all())) {
+            if (!hologram.internal() || hologram.loadedFromStore()) {
+                unregister(hologram);
+            }
+        }
+        for (Hologram hologram : loaded) {
+            Hologram existing = byId(hologram.id());
+            if (existing == null || !existing.internal() || existing.loadedFromStore()) {
+                registry.register(hologram);
+            }
+        }
+        tickViewers();
     }
 
     public Hologram byId(String id) {
@@ -153,7 +185,7 @@ public final class HologramService extends CService {
     }
 
     public boolean setLine(Hologram hologram, int index, String line) {
-        if (!hologram.setLine(index, line)) {
+        if (byId(hologram.id()) != hologram || !hologram.setLine(index, line)) {
             return false;
         }
         refresh(hologram);
@@ -162,7 +194,7 @@ public final class HologramService extends CService {
     }
 
     public boolean removeLine(Hologram hologram, int index) {
-        if (!hologram.removeLine(index)) {
+        if (byId(hologram.id()) != hologram || !hologram.removeLine(index)) {
             return false;
         }
         refresh(hologram);
@@ -171,6 +203,9 @@ public final class HologramService extends CService {
     }
 
     public void teleport(Hologram hologram, Location location) {
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
         hologram.setLocation(location);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (tracker.isShown(viewer, hologram)) {
@@ -186,12 +221,18 @@ public final class HologramService extends CService {
     }
 
     public void setViewDistance(Hologram hologram, double blocks) {
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
         hologram.setViewDistance(blocks);
         showInRange(hologram);
         save(hologram);
     }
 
     public void refresh(Hologram hologram) {
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (tracker.isShown(viewer, hologram)) {
                 List<String> next = render(viewer, hologram);
@@ -262,7 +303,7 @@ public final class HologramService extends CService {
     }
 
     private void hide(Player viewer, Hologram hologram) {
-        packets.despawn(viewer, hologram, Math.max(hologram.lines().size(), 8));
+        packets.despawn(viewer, hologram);
         tracker.markHidden(viewer, hologram);
     }
 

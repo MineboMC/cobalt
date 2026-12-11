@@ -9,6 +9,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -66,6 +68,16 @@ public final class NpcStore {
     }
 
     public void loadAll() {
+        readAll().forEach(registry::register);
+    }
+
+    List<Npc> reload() throws IOException {
+        store.backend().reload(COLLECTION);
+        return readAll();
+    }
+
+    private List<Npc> readAll() {
+        List<Npc> npcs = new ArrayList<>();
         for (String key : store.keys(COLLECTION)) {
             ConfigurationSection section = store.load(COLLECTION, key);
             if (section == null) {
@@ -73,9 +85,10 @@ public final class NpcStore {
             }
             Npc npc = read(section);
             if (npc != null) {
-                registry.register(npc);
+                npcs.add(npc);
             }
         }
+        return npcs;
     }
 
     private Npc read(ConfigurationSection section) {

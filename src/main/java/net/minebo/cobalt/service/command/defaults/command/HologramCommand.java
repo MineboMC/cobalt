@@ -21,6 +21,8 @@ import net.minebo.cobalt.service.hologram.menu.HologramEditorMenu;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.io.IOException;
+
 
 @CommandAlias("holo|hologram|hd")
 @CommandPermission("cobalt.hologram")
@@ -33,6 +35,17 @@ public final class HologramCommand extends BaseCommand {
     @Description("Shows this help menu.")
     public void onHelp(CommandSender sender, CommandHelp help) {
         help.showHelp();
+    }
+
+    @Subcommand("reload")
+    @Description("Reload holograms from storage.")
+    public void onReload(CommandSender sender) {
+        try {
+            CobaltAPI.getHologramService().reload();
+            sender.sendMessage(Component.text("Holograms reloaded.", NamedTextColor.GREEN));
+        } catch (IOException exception) {
+            sender.sendMessage(Component.text("Could not reload holograms. " + exception.getMessage(), NamedTextColor.RED));
+        }
     }
 
     @Subcommand("create")

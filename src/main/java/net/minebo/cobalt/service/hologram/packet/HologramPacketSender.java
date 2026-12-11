@@ -27,7 +27,7 @@ public final class HologramPacketSender {
     private static final int MAX_LINES = 32;
 
     public void spawn(Player viewer, Hologram hologram, List<String> lines) {
-        despawn(viewer, hologram, MAX_LINES);
+        despawn(viewer, hologram);
         org.bukkit.Location base = hologram.location();
         if (base == null) return;
         int count = Math.min(lines.size(), MAX_LINES);
@@ -63,9 +63,12 @@ public final class HologramPacketSender {
     }
 
     public void despawn(Player viewer, Hologram hologram, int lineCount) {
-        int count = Math.max(lineCount, MAX_LINES);
-        int[] ids = new int[count];
-        for (int i = 0; i < count; i++) ids[i] = hologram.entityId(i);
+        despawn(viewer, hologram);
+    }
+
+    public void despawn(Player viewer, Hologram hologram) {
+        int[] ids = new int[MAX_LINES];
+        for (int i = 0; i < ids.length; i++) ids[i] = hologram.entityId(i);
         send(viewer, new WrapperPlayServerDestroyEntities(ids));
     }
 

@@ -2,10 +2,14 @@ package net.minebo.cobalt.service.store;
 
 import net.minebo.cobalt.Cobalt;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,6 +60,20 @@ public final class YamlStoreBackend implements StoreBackend {
     @Override
     public void reload() {
         files.clear();
+    }
+
+    @Override
+    public void reload(String collection) throws IOException {
+        File file = new File(folder, collection + ".yml");
+        YamlConfiguration yaml = new YamlConfiguration();
+        try (Reader reader = Files.newBufferedReader(file.toPath())) {
+            yaml.load(reader);
+        } catch (NoSuchFileException ignored) {
+            // A deleted file represents an empty collection.
+        } catch (InvalidConfigurationException exception) {
+            throw new IOException("Invalid YAML in " + file.getName() + ": " + exception.getMessage(), exception);
+        }
+        files.put(collection, yaml);
     }
 
     @Override

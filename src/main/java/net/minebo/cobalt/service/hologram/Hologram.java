@@ -1,5 +1,6 @@
 package net.minebo.cobalt.service.hologram;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
@@ -18,6 +19,8 @@ public final class Hologram {
 
     private final String id;
     private final int baseEntityId;
+    @Getter(AccessLevel.PACKAGE)
+    private final boolean loadedFromStore;
     private String worldName;
     private double x;
     private double y;
@@ -33,8 +36,13 @@ public final class Hologram {
     private BiFunction<Player, String, String> viewerLines;
 
     public Hologram(String id, int baseEntityId, Location location) {
+        this(id, baseEntityId, location, false);
+    }
+
+    Hologram(String id, int baseEntityId, Location location, boolean loadedFromStore) {
         this.id = id;
         this.baseEntityId = baseEntityId;
+        this.loadedFromStore = loadedFromStore;
         setLocation(location);
     }
 

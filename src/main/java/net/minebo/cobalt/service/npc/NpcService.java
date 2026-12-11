@@ -26,6 +26,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -90,6 +91,9 @@ public final class NpcService extends CService {
     }
 
     public Hologram ensureNameHologram(Npc npc) {
+        if (!isRegistered(npc)) {
+            return null;
+        }
         syncNameHologram(npc);
         return nameHologram(npc);
     }
@@ -116,7 +120,7 @@ public final class NpcService extends CService {
     }
 
     public void save(Npc npc) {
-        if (store != null && npc != null) {
+        if (store != null && isRegistered(npc)) {
             store.save(npc);
         }
     }
@@ -165,13 +169,43 @@ public final class NpcService extends CService {
     }
 
     public void delete(Npc npc) {
+        if (!isRegistered(npc)) {
+            return;
+        }
         deleteNameHologram(npc);
-        hideAll(npc);
-        looks.clearNpc(npc);
+        unregister(npc);
         if (store != null) {
             store.delete(npc);
         }
+    }
+
+    private void unregister(Npc npc) {
+        hideAll(npc);
+        looks.clearNpc(npc);
         registry.remove(npc.id());
+    }
+
+    public void reload() throws IOException {
+        if (store == null) {
+            throw new IOException("No NPC store is configured.");
+        }
+        List<Npc> loaded = store.reload();
+        for (Npc npc : List.copyOf(registry.all())) {
+            Hologram label = nameHologram(npc);
+            if (label != null) {
+                holograms.removeInternal(label);
+            }
+            unregister(npc);
+        }
+        loaded.forEach(registry::register);
+        for (Npc npc : registry.all()) {
+            syncNameHologram(npc);
+            showInRange(npc);
+        }
+    }
+
+    private boolean isRegistered(Npc npc) {
+        return npc != null && registry.get(npc.id()) == npc;
     }
 
     public void teleportHere(Npc npc, Player player) {
@@ -179,6 +213,9 @@ public final class NpcService extends CService {
     }
 
     public void teleport(Npc npc, Location location) {
+        if (!isRegistered(npc)) {
+            return;
+        }
         npc.setLocation(location);
         showInRange(npc);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
@@ -245,6 +282,12 @@ public final class NpcService extends CService {
         Bukkit.getScheduler().runTaskAsynchronously(Cobalt.getInstance(), () -> {
             var skin = NpcSkinFetcher.fromUsername(username);
             Bukkit.getScheduler().runTask(Cobalt.getInstance(), () -> {
+                if (!isRegistered(npc)) {
+                    if (notify != null) {
+                        notify.sendMessage(Component.text("The NPC changed while fetching its skin. Try again.", NamedTextColor.RED));
+                    }
+                    return;
+                }
                 if (skin.isEmpty()) {
                     if (notify != null) {
                         notify.sendMessage(Component.text("Could not fetch skin for " + username));
@@ -392,6 +435,9 @@ public final class NpcService extends CService {
     }
 
     public void handleClick(Player player, Npc npc) {
+        if (!isRegistered(npc)) {
+            return;
+        }
         if (npc.actions().isEmpty()) {
             player.sendMessage(Component.text("This NPC has no click actions."));
             return;
@@ -451,6 +497,9 @@ public final class NpcService extends CService {
     }
 
     private List<Player> nearby(Npc npc) {
+        if (!isRegistered(npc)) {
+            return List.of();
+        }
         Location location = npc.location();
         if (location == null || location.getWorld() == null) {
             return List.of();
@@ -459,7 +508,7 @@ public final class NpcService extends CService {
     }
 
     private void syncNameHologram(Npc npc) {
-        if (holograms == null || npc == null) {
+        if (holograms == null || !isRegistered(npc)) {
             return;
         }
         if (npc.location() == null) {
@@ -479,6 +528,9 @@ public final class NpcService extends CService {
     }
 
     public void captureHologram(Npc npc) {
+        if (!isRegistered(npc)) {
+            return;
+        }
         Hologram hologram = nameHologram(npc);
         if (hologram == null) {
             return;

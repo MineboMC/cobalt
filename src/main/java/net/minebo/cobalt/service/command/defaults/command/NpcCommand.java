@@ -30,6 +30,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -80,6 +81,17 @@ public final class NpcCommand extends BaseCommand {
     @Description("Shows this help menu.")
     public void onHelp(CommandSender sender, CommandHelp help) {
         help.showHelp();
+    }
+
+    @Subcommand("reload")
+    @Description("Reload NPCs and their name holograms from storage.")
+    public void onReload(CommandSender sender) {
+        try {
+            CobaltAPI.getNpcService().reload();
+            sender.sendMessage(Component.text("NPCs reloaded.", NamedTextColor.GREEN));
+        } catch (IOException exception) {
+            sender.sendMessage(Component.text("Could not reload NPCs. " + exception.getMessage(), NamedTextColor.RED));
+        }
     }
 
     @Subcommand("create")

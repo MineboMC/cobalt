@@ -37,11 +37,15 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 public final class NpcPacketSender {
 
@@ -52,6 +56,9 @@ public final class NpcPacketSender {
             WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_DISPLAY_NAME,
             WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_GAME_MODE
     );
+    private record ViewerProfile(UUID viewerId, UUID profileId) {}
+
+    private final Map<ViewerProfile, BukkitTask> pendingTabRemovals = new HashMap<>();
 
     public void spawn(Player viewer, Npc npc) {
         org.bukkit.Location bukkit = npc.location();
@@ -80,17 +87,21 @@ public final class NpcPacketSender {
         hideProfileName(viewer, npc);
         if (npc.isPlayerNpc()) {
             // Remove the tab-list entry once the client has had time to resolve the skin
-            Bukkit.getScheduler().runTaskLater(Cobalt.getInstance(), () -> {
+            ViewerProfile key = new ViewerProfile(viewer.getUniqueId(), npc.profileId());
+            cancelTabRemoval(key);
+            pendingTabRemovals.put(key, Bukkit.getScheduler().runTaskLater(Cobalt.getInstance(), () -> {
+                pendingTabRemovals.remove(key);
                 if (viewer.isOnline()) {
                     send(viewer, new WrapperPlayServerPlayerInfoRemove(List.of(npc.profileId())));
                 }
-            }, 40L);
+            }, 40L));
         }
     }
 
     public void despawn(Player viewer, Npc npc) {
         send(viewer, new WrapperPlayServerDestroyEntities(npc.entityId()));
         if (npc.isPlayerNpc()) {
+            cancelTabRemoval(new ViewerProfile(viewer.getUniqueId(), npc.profileId()));
             send(viewer, new WrapperPlayServerPlayerInfoRemove(List.of(npc.profileId())));
             send(viewer, new WrapperPlayServerTeams(
                     teamName(npc),
@@ -98,6 +109,13 @@ public final class NpcPacketSender {
                     Optional.empty(),
                     List.of()
             ));
+        }
+    }
+
+    private void cancelTabRemoval(ViewerProfile key) {
+        BukkitTask pending = pendingTabRemovals.remove(key);
+        if (pending != null) {
+            pending.cancel();
         }
     }
 

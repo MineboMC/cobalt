@@ -8,6 +8,7 @@ import net.minebo.cobalt.service.store.StoreService;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,6 +41,16 @@ public final class HologramStore {
     }
 
     public void loadAll() {
+        readAll().forEach(registry::register);
+    }
+
+    List<Hologram> reload() throws IOException {
+        store.backend().reload(COLLECTION);
+        return readAll();
+    }
+
+    private List<Hologram> readAll() {
+        List<Hologram> holograms = new ArrayList<>();
         for (String key : store.keys(COLLECTION)) {
             ConfigurationSection section = store.load(COLLECTION, key);
             if (section == null) {
@@ -47,9 +58,10 @@ public final class HologramStore {
             }
             Hologram hologram = read(section);
             if (hologram != null) {
-                registry.register(hologram);
+                holograms.add(hologram);
             }
         }
+        return holograms;
     }
 
     private Hologram read(ConfigurationSection section) {
@@ -59,7 +71,7 @@ public final class HologramStore {
                 return null;
             }
             int entityId = registry.nextBaseEntityId();
-            Hologram hologram = new Hologram(id, entityId, null);
+            Hologram hologram = new Hologram(id, entityId, null, true);
             hologram.setPosition(
                     section.getString("world", "world"),
                     section.getDouble("x"),

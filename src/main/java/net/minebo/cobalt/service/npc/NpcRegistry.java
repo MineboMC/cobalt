@@ -13,7 +13,10 @@ public final class NpcRegistry {
     private final AtomicInteger entityIds = new AtomicInteger(800_000);
 
     public Npc register(Npc npc) {
-        byId.put(npc.id(), npc);
+        Npc previous = byId.put(npc.id(), npc);
+        if (previous != null) {
+            byEntityId.remove(previous.entityId());
+        }
         byEntityId.put(npc.entityId(), npc);
         return npc;
     }
