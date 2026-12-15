@@ -1,6 +1,7 @@
 package net.minebo.cobalt.service.hologram.menu;
 
 import net.minebo.cobalt.service.hologram.Hologram;
+import net.minebo.cobalt.service.hologram.HologramLine;
 import net.minebo.cobalt.service.hologram.HologramService;
 import net.minebo.cobalt.service.hologram.conversation.HologramLineConversation;
 import net.minebo.cobalt.service.menu.construct.Button;
@@ -46,7 +47,7 @@ public final class HologramLinesMenu extends Menu {
             setButton(slot++, new Button()
                     .setName("<yellow>#" + index)
                     .setLines(() -> List.of("<white>" + hologram.lines().get(index), "<gray>Left click to edit", "<gray>Right click to remove"))
-                    .setMaterial(Material.NAME_TAG)
+                    .setMaterial(icon(hologram.lines().get(index)))
                     .addClickAction(ClickType.LEFT, player -> HologramLineConversation.editLine(
                             service, hologram, index, player, new HologramLinesMenu(service, hologram, back, onEdited), onEdited))
                     .addClickAction(ClickType.RIGHT, player -> {
@@ -63,5 +64,10 @@ public final class HologramLinesMenu extends Menu {
                         service, hologram, player, new HologramLinesMenu(service, hologram, back, onEdited), onEdited)));
         setButton(26, new BackButton(back));
         fillEmpty(Material.GRAY_STAINED_GLASS_PANE, true);
+    }
+
+    private static Material icon(String line) {
+        HologramLine parsed = HologramLine.parse(line);
+        return parsed.isText() ? Material.NAME_TAG : parsed.material().isItem() ? parsed.material() : Material.STONE;
     }
 }

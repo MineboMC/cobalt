@@ -19,6 +19,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.minebo.cobalt.util.Coloring;
 import org.bukkit.Location;
+import org.bukkit.entity.Display.Billboard;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
@@ -72,6 +73,9 @@ public final class ClickableHologram {
     private final int baseId;
     private final Location top;
     private final double spacing;
+    private final Billboard billboard;
+    /** Ids for the copy facing the other way, -1 when it's one sided. */
+    private final int mirrorId;
     private List<Line> lines = List.of();
     private int spawned;
     private int hovered = -1;
@@ -79,8 +83,20 @@ public final class ClickableHologram {
     private float boxHeight;
 
     public ClickableHologram(Player viewer, Location top, double spacing) {
+        this(viewer, top, spacing, Billboard.CENTER);
+    }
+
+    /** With FIXED it stays flat like a sign, its front facing top's yaw. */
+    public ClickableHologram(Player viewer, Location top, double spacing, Billboard billboard) {
+        this(viewer, top, spacing, billboard, false);
+    }
+
+    /** Double sided puts a second copy on the back of a FIXED hologram so it reads the right way round from behind too. */
+    public ClickableHologram(Player viewer, Location top, double spacing, Billboard billboard, boolean doubleSided) {
         this.viewer = viewer;
+        this.billboard = billboard;
         this.baseId = CobaltAPI.getHologramService().registry().nextBaseEntityId();
+        this.mirrorId = doubleSided && billboard == Billboard.FIXED ? CobaltAPI.getHologramService().registry().nextBaseEntityId() : -1;
         this.top = top.clone();
         this.spacing = spacing;
         CobaltAPI.getHologramService().clickables().track(this);
@@ -100,23 +116,19 @@ public final class ClickableHologram {
             if (index >= spawned) {
                 spawn(index);
             } else if (!previous.get(index).text().equals(lines.get(index).text())) {
-                send(new WrapperPlayServerEntityMetadata(baseId + index, List.of(text(lines.get(index).text()))));
+                sendLine(index, List.of(text(lines.get(index).text())));
             }
         }
         if (spawned > lines.size()) {
-            int[] gone = new int[spawned - lines.size()];
-            for (int index = 0; index < gone.length; index++) gone[index] = baseId + lines.size() + index;
-            send(new WrapperPlayServerDestroyEntities(gone));
+            send(new WrapperPlayServerDestroyEntities(lineIds(lines.size(), spawned)));
         }
         spawned = lines.size();
         updateBox();
     }
 
     public void remove() {
-        int[] ids = new int[spawned + 1];
-        for (int index = 0; index < spawned; index++) ids[index] = baseId + index;
-        ids[spawned] = boxId();
-        send(new WrapperPlayServerDestroyEntities(ids));
+        send(new WrapperPlayServerDestroyEntities(lineIds(0, spawned)));
+        send(new WrapperPlayServerDestroyEntities(boxId()));
         spawned = 0;
         lines = List.of();
         CobaltAPI.getHologramService().clickables().untrack(this);
@@ -136,7 +148,8 @@ public final class ClickableHologram {
             if (!line.isClickable()) continue;
 
             Vector center = position(index).toVector().add(new Vector(0, LINE_HEIGHT / 2, 0));
-            Vector normal = origin.clone().subtract(center).setY(0);
+            Vector normal = billboard == Billboard.FIXED ? top.getDirection().setY(0) : origin.clone().subtract(center).setY(0);
+            if (mirrorId >= 0 && origin.clone().subtract(center).dot(normal) < 0) normal.multiply(-1); // reading the back
             if (normal.lengthSquared() < 1.0E-4) continue;
             normal.normalize();
 
@@ -157,9 +170,9 @@ public final class ClickableHologram {
 
     void hover(int index) {
         if (index == hovered) return;
-        if (hovered >= 0 && hovered < spawned) send(new WrapperPlayServerEntityMetadata(baseId + hovered, scale(1F)));
+        if (hovered >= 0 && hovered < spawned) sendLine(hovered, scale(1F));
         hovered = index;
-        if (hovered >= 0) send(new WrapperPlayServerEntityMetadata(baseId + hovered, scale(HOVER_SCALE)));
+        if (hovered >= 0) sendLine(hovered, scale(HOVER_SCALE));
     }
 
     /** Runs the hovered line's action, true if there was one. */
@@ -170,24 +183,25 @@ public final class ClickableHologram {
     }
 
     boolean owns(int entityId) {
-        return entityId == boxId() || entityId >= baseId && entityId < baseId + spawned;
+        return entityId == boxId() || entityId >= baseId && entityId < baseId + spawned || mirrorId >= 0 && entityId >= mirrorId && entityId < mirrorId + spawned;
     }
 
     private void spawn(int index) {
         Location at = position(index);
-        spawnEntity(baseId + index, EntityTypes.TEXT_DISPLAY, at, index);
+        spawnEntity(baseId + index, EntityTypes.TEXT_DISPLAY, at, index, top.getYaw());
+        if (mirrorId >= 0) spawnEntity(mirrorId + index, EntityTypes.TEXT_DISPLAY, at, MAX_LINES + 1 + index, top.getYaw() + 180F);
 
         List<EntityData<?>> data = new ArrayList<>();
         data.add(new EntityData<>(8, EntityDataTypes.INT, 0)); // interpolation delay
         data.add(new EntityData<>(9, EntityDataTypes.INT, HOVER_TICKS)); // scale interpolation
-        data.add(new EntityData<>(15, EntityDataTypes.BYTE, (byte) 3)); // billboard: always faces you
+        data.add(new EntityData<>(15, EntityDataTypes.BYTE, (byte) billboard.ordinal()));
         data.add(new EntityData<>(16, EntityDataTypes.INT, 15 << 4 | 15 << 20)); // full bright, even at night
         data.add(new EntityData<>(24, EntityDataTypes.INT, NO_WRAP));
         data.add(new EntityData<>(25, EntityDataTypes.INT, 0)); // no background
         data.add(new EntityData<>(27, EntityDataTypes.BYTE, (byte) 0x01)); // shadowed text
         data.addAll(scale(index == hovered ? HOVER_SCALE : 1F));
         data.add(text(lines.get(index).text()));
-        send(new WrapperPlayServerEntityMetadata(baseId + index, data));
+        sendLine(index, data);
     }
 
     /**
@@ -208,17 +222,34 @@ public final class ClickableHologram {
         }
         if (exists) send(new WrapperPlayServerDestroyEntities(boxId())); // it grows from its feet, so it moves when the height does
 
-        spawnEntity(boxId(), EntityTypes.INTERACTION, position(lines.size() - 1).subtract(0, spacing / 2, 0), lines.size());
+        spawnEntity(boxId(), EntityTypes.INTERACTION, position(lines.size() - 1).subtract(0, spacing / 2, 0), lines.size(), 0F);
         send(new WrapperPlayServerEntityMetadata(boxId(), List.of(
                 new EntityData<>(8, EntityDataTypes.FLOAT, width),
                 new EntityData<>(9, EntityDataTypes.FLOAT, height),
                 new EntityData<>(10, EntityDataTypes.BOOLEAN, true)))); // swings their arm like a real click
     }
 
-    private void spawnEntity(int id, EntityType type, Location at, int salt) {
+    /** A line's metadata, sent to its copy on the back too. */
+    private void sendLine(int index, List<EntityData<?>> data) {
+        send(new WrapperPlayServerEntityMetadata(baseId + index, data));
+        if (mirrorId >= 0) send(new WrapperPlayServerEntityMetadata(mirrorId + index, data));
+    }
+
+    /** The ids of lines from (inclusive) to (exclusive), on both sides. */
+    private int[] lineIds(int from, int to) {
+        int count = to - from;
+        int[] ids = new int[mirrorId >= 0 ? count * 2 : count];
+        for (int index = 0; index < count; index++) {
+            ids[index] = baseId + from + index;
+            if (mirrorId >= 0) ids[count + index] = mirrorId + from + index;
+        }
+        return ids;
+    }
+
+    private void spawnEntity(int id, EntityType type, Location at, int salt, float yaw) {
         UUID uuid = UUID.nameUUIDFromBytes(("clickable:" + baseId + ":" + salt + ":" + type.getName()).getBytes());
         send(new WrapperPlayServerSpawnEntity(id, Optional.of(uuid), type, new Vector3d(at.getX(), at.getY(), at.getZ()),
-                0F, 0F, 0F, 0, Optional.empty()));
+                0F, yaw, 0F, 0, Optional.empty()));
     }
 
     private Location position(int index) {

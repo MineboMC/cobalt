@@ -7,10 +7,10 @@ tablist:
 
 # Reboots are enabled when at least one time is listed.
 reboot:
-  timezone: ""
+  timezone: "America/New_York"
   times:
-    - "04:00"
-    - "16:00"
+    - "00:00"
+    - "12:00"
   kick-message:
     - "&cThe server is rebooting."
     - "&7Please reconnect shortly."

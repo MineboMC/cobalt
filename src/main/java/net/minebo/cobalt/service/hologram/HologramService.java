@@ -17,9 +17,11 @@ import net.minebo.cobalt.service.hologram.task.HologramUpdateViewersTask;
 import net.minebo.cobalt.service.store.StoreService;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Display.Billboard;
 import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Vector;
 
 import java.io.IOException;
 import java.util.List;
@@ -227,6 +229,70 @@ public final class HologramService extends CService {
         hologram.setViewDistance(blocks);
         showInRange(hologram);
         save(hologram);
+    }
+
+    public void setBillboard(Hologram hologram, Billboard billboard) {
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
+        hologram.setBillboard(billboard);
+        respawn(hologram);
+        save(hologram);
+    }
+
+    public void setDoubleSided(Hologram hologram, boolean doubleSided) {
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
+        hologram.setDoubleSided(doubleSided);
+        respawn(hologram);
+        save(hologram);
+    }
+
+    public void setScale(Hologram hologram, float scale) {
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
+        hologram.setScale(scale);
+        respawn(hologram);
+        save(hologram);
+    }
+
+    public void setRotation(Hologram hologram, float yaw, float pitch) {
+        if (byId(hologram.id()) != hologram) {
+            return;
+        }
+        hologram.setRotation(yaw, pitch);
+        respawn(hologram);
+        save(hologram);
+    }
+
+    /** Lays it face up so it reads from above, top edge pointing away from the player. Passing false stands it back up. */
+    public void setFlat(Hologram hologram, Player player, boolean flat) {
+        if (hologram.billboard() != Billboard.FIXED) setBillboard(hologram, Billboard.FIXED);
+        setRotation(hologram, hologram.yaw(), flat ? -90F : 0F);
+        face(hologram, player);
+    }
+
+    /** Turns the hologram's front toward the player, keeping its tilt. */
+    public void face(Hologram hologram, Player player) {
+        Location location = hologram.location();
+        if (location == null || location.getWorld() != player.getWorld()) {
+            return;
+        }
+        Vector toPlayer = player.getLocation().toVector().subtract(location.toVector()).setY(0);
+        if (toPlayer.lengthSquared() < 1.0E-4) {
+            return;
+        }
+        setRotation(hologram, location.setDirection(toPlayer).getYaw(), hologram.pitch());
+    }
+
+    private void respawn(Hologram hologram) {
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            if (tracker.isShown(viewer, hologram)) {
+                show(viewer, hologram);
+            }
+        }
     }
 
     public void refresh(Hologram hologram) {

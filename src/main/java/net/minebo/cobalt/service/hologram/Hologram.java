@@ -6,6 +6,7 @@ import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.entity.Display.Billboard;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -16,6 +17,8 @@ import java.util.function.BiFunction;
 @Getter
 @Accessors(fluent = true)
 public final class Hologram {
+
+    public static final int MAX_LINES = 32;
 
     private final String id;
     private final int baseEntityId;
@@ -28,6 +31,13 @@ public final class Hologram {
     private double lineSpacing = 0.28D;
     private double viewDistance = 32.0D;
     private boolean internal;
+    private Billboard billboard = Billboard.CENTER;
+    /** A fixed hologram only reads from the front, this adds a copy facing the other way. */
+    private boolean doubleSided;
+    private float scale = 1.0F;
+    /** Which way it faces when the billboard doesn't turn it toward the viewer. */
+    private float yaw;
+    private float pitch;
     private final List<String> lines = new ArrayList<>();
     /**
      * Fills in each line for one viewer before it's sent, for things that differ per player. Runs
@@ -89,7 +99,28 @@ public final class Hologram {
     public void setLineSpacing(double lineSpacing) { this.lineSpacing = Math.max(0.1D, lineSpacing); }
     public void setViewDistance(double viewDistance) { this.viewDistance = Math.max(4.0D, viewDistance); }
     public void setInternal(boolean internal) { this.internal = internal; }
+    public void setScale(float scale) { this.scale = Math.clamp(scale, 0.25F, 10F); }
+    public void setBillboard(Billboard billboard) { this.billboard = billboard == null ? Billboard.CENTER : billboard; }
+    public void setDoubleSided(boolean doubleSided) { this.doubleSided = doubleSided; }
+
+    /** Only fixed holograms need it, the others turn to face you anyway. */
+    public boolean showsBack() { return doubleSided && billboard == Billboard.FIXED; }
+
+    /** The line's copy on the back. */
+    public int backEntityId(int line) { return baseEntityId + MAX_LINES + line; }
+
+    public void setRotation(float yaw, float pitch) {
+        this.yaw = Location.normalizeYaw(yaw);
+        this.pitch = Math.clamp(pitch, -90F, 90F);
+    }
+
+    public boolean isFlat() { return billboard == Billboard.FIXED && pitch <= -89F; }
+
     public void setViewerLines(BiFunction<Player, String, String> viewerLines) { this.viewerLines = viewerLines; }
+
+    public UUID backUuid(int line) {
+        return UUID.nameUUIDFromBytes(("holo:" + id + ":back:" + line).getBytes());
+    }
 
     public UUID lineUuid(int line) {
         return UUID.nameUUIDFromBytes(("holo:" + id + ":" + line).getBytes());

@@ -1,6 +1,7 @@
 package net.minebo.cobalt.service.deathmessage.provider;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import net.minebo.cobalt.service.deathmessage.PlayerNameResolver;
@@ -32,6 +33,9 @@ public final class DefaultPlayerNameResolver implements PlayerNameResolver {
                 : name != null ? Component.text(name)
                   : Coloring.toComponent("Unknown");
 
-        return Component.object(head.build()).appendSpace().append(display);
+        return Component.empty()
+                .append(Component.object(head.build()).color(NamedTextColor.WHITE))
+                .appendSpace()
+                .append(display);
     }
 }

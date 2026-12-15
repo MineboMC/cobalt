@@ -5,8 +5,10 @@ import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.service.hologram.registry.HologramRegistry;
 import net.minebo.cobalt.service.store.MemoryConfiguration;
 import net.minebo.cobalt.service.store.StoreService;
+import org.apache.commons.lang3.EnumUtils;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display.Billboard;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -26,6 +28,11 @@ public final class HologramStore {
         data.set("internal", hologram.internal());
         data.set("lineSpacing", hologram.lineSpacing());
         data.set("viewDistance", hologram.viewDistance());
+        data.set("billboard", hologram.billboard().name());
+        data.set("doubleSided", hologram.doubleSided());
+        data.set("scale", hologram.scale());
+        data.set("yaw", hologram.yaw());
+        data.set("pitch", hologram.pitch());
         if (hologram.worldName() != null) {
             data.set("world", hologram.worldName());
             data.set("x", hologram.x());
@@ -81,6 +88,10 @@ public final class HologramStore {
             hologram.setInternal(section.getBoolean("internal", false));
             hologram.setLineSpacing(section.getDouble("lineSpacing", 0.28D));
             hologram.setViewDistance(section.getDouble("viewDistance", 32.0D));
+            hologram.setBillboard(EnumUtils.getEnumIgnoreCase(Billboard.class, section.getString("billboard"), Billboard.CENTER));
+            hologram.setDoubleSided(section.getBoolean("doubleSided", false));
+            hologram.setScale((float) section.getDouble("scale", 1.0D));
+            hologram.setRotation((float) section.getDouble("yaw"), (float) section.getDouble("pitch"));
             List<String> lines = section.getStringList("lines");
             hologram.setLines(lines == null ? new ArrayList<>() : lines);
             return hologram;

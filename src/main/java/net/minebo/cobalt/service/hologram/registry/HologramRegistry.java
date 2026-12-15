@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class HologramRegistry {
     // far past anything the server's own entity counter reaches, so a hologram never shares an id with a real entity
     private static final int START_ID = 1_000_000_000;
-    private static final int LINE_BUDGET = 32;
+    private static final int LINE_BUDGET = 64; // every line, then its copy on the back
     private final Map<String, Hologram> holograms = new ConcurrentHashMap<>();
     private final AtomicInteger nextId = new AtomicInteger(START_ID);
 

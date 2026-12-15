@@ -16,6 +16,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,6 +84,28 @@ public final class TabListService extends CService {
 
     public Optional<TabListProvider> getActiveProvider() {
         return Optional.ofNullable(registry.select());
+    }
+
+    /** Sorts real players for MODERN providers that give an order. Only players whose place changed are resent. */
+    public void applyOrder() {
+        TabListProvider provider = registry.select();
+        if (provider == null || resolveMode(provider) != TabListMode.MODERN) return;
+        Comparator<Player> order = provider.getOrder();
+        if (order == null) return;
+
+        List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
+        try {
+            players.sort(order);
+        } catch (Exception exception) {
+            Cobalt.getInstance().getLogger().warning("[TabList] Provider " + provider.getClass().getSimpleName() + " failed to sort: " + exception.getMessage());
+            return;
+        }
+        // the client lists higher orders first
+        for (int index = 0; index < players.size(); index++) {
+            int listOrder = players.size() - index;
+            Player player = players.get(index);
+            if (player.getPlayerListOrder() != listOrder) player.setPlayerListOrder(listOrder);
+        }
     }
 
     public void refreshAll() {

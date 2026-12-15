@@ -31,7 +31,10 @@ import net.minebo.cobalt.service.tablist.TabListService;
 import net.minebo.cobalt.service.tablist.example.ExampleTabListProvider;
 import net.minebo.cobalt.service.visibility.VisibilityService;
 import net.minebo.cobalt.service.visibility.example.ExampleVisibilityProvider;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.minebo.cobalt.util.Coloring;
 import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.concurrent.TimeUnit;
@@ -46,6 +49,18 @@ public class Cobalt extends JavaPlugin {
         this.saveDefaultConfig();
         loadPacketEvents();
         registerServices();
+        hookTextEffects();
+    }
+
+    /** Lets <texteffect:id> from LeafTextEffects work in anything Coloring parses, like holograms. */
+    private void hookTextEffects() {
+        Plugin effects = Bukkit.getPluginManager().getPlugin("LeafTextEffects");
+        if (effects == null || !effects.isEnabled()) return;
+        try {
+            Coloring.registerTag((TagResolver) effects.getClass().getMethod("tagResolver").invoke(effects));
+        } catch (ReflectiveOperationException | ClassCastException exception) {
+            getLogger().warning("Couldn't hook into LeafTextEffects: " + exception);
+        }
     }
 
     @Override

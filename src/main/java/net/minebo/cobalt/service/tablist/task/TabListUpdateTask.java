@@ -18,5 +18,6 @@ public final class TabListUpdateTask extends BukkitRunnable {
         for (Player player : Bukkit.getOnlinePlayers()) {
             service.refresh(player);
         }
+        service.applyOrder();
     }
 }
