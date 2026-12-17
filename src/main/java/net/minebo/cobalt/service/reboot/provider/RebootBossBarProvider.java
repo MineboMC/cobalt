@@ -17,9 +17,9 @@ public final class RebootBossBarProvider implements BossBarProvider {
     @Override
     public Component getTitle(Player player) {
         long remaining = Math.max(0L, service.getTimeUntilReboot());
-        // Round up so the bar reads 00:01 during the last second, not 00:00.
-        long rounded = (remaining + 999L) / 1000L * 1000L;
-        return Coloring.toComponent("<#FF6347><bold>Server Reboot</bold> in <white>" + TimeFormat.auto(rounded));
+        // Unrounded: TimeFormat.auto shows tenths under a minute, and rounding up to whole
+        // seconds made the decimal a permanent ".0" that looked frozen.
+        return Coloring.toComponent("<#FF6347><bold>Server Reboot</bold> in <white>" + TimeFormat.auto(remaining));
     }
 
     @Override
