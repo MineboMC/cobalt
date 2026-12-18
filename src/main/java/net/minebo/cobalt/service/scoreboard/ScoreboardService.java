@@ -17,9 +17,15 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class ScoreboardService extends CService {
+
+    // cleared when full instead of evicting one by one, lines with live values keep producing new strings
+    private static final int MAX_PARSED = 4096;
+    private static final Map<String, Component> PARSED = new ConcurrentHashMap<>();
 
     private ScoreboardProviderRegistry registry;
     private ScoreboardTracker tracker;
@@ -166,7 +172,11 @@ public final class ScoreboardService extends CService {
      * Supports legacy (&) codes and MiniMessage tags in the same string.
      */
     private static Component parse(String text) {
-        return Coloring.toComponent(text);
+        // every board is re-parsed every 2 ticks and most lines don't change, so keep the parsed copy.
+        // Components are immutable, sharing them between players is safe.
+        if (text == null || text.isEmpty()) return Component.empty();
+        if (PARSED.size() > MAX_PARSED) PARSED.clear();
+        return PARSED.computeIfAbsent(text, Coloring::toComponent);
     }
 
     private void startTask() {

@@ -95,8 +95,11 @@ public final class NametagService extends CService {
     }
 
     public void refreshAll() {
-        for (Player viewer : Bukkit.getOnlinePlayers()) {
-            refresh(viewer);
+        // every pair of players is checked, so take the player list once instead of once per viewer
+        List<Player> online = List.copyOf(Bukkit.getOnlinePlayers());
+        NametagProvider provider = registry.select();
+        for (Player viewer : online) {
+            refreshViewer(viewer, online, provider);
         }
     }
 
@@ -104,11 +107,19 @@ public final class NametagService extends CService {
         if (viewer == null || !viewer.isOnline()) {
             return;
         }
-        for (Player target : Bukkit.getOnlinePlayers()) {
-            refresh(viewer, target);
+        refreshViewer(viewer, List.copyOf(Bukkit.getOnlinePlayers()), registry.select());
+    }
+
+    /** Everyone in online is online right now, so the per-pair online checks are skipped. */
+    private void refreshViewer(Player viewer, List<Player> online, NametagProvider provider) {
+        ViewerNametagState state = tracker.getOrCreate(viewer);
+        boolean belowName = false;
+        for (Player target : online) {
+            belowName |= !update(viewer, target, provider, state).belowName().isEmpty();
         }
-        ViewerNametagState state = tracker.get(viewer).orElse(null);
-        packets.showBelowName(viewer, state != null && state.all().values().stream().anyMatch(nametag -> !nametag.belowName().isEmpty()));
+        // anyone left over has logged off and is cleaned up by handleQuit, still counted until then like before
+        if (!belowName) belowName = state.all().values().stream().anyMatch(nametag -> !nametag.belowName().isEmpty());
+        packets.showBelowName(viewer, belowName);
     }
 
     public void refreshTarget(Player target) {
@@ -124,8 +135,11 @@ public final class NametagService extends CService {
         if (viewer == null || target == null || !viewer.isOnline() || !target.isOnline()) {
             return;
         }
+        update(viewer, target, registry.select(), tracker.getOrCreate(viewer));
+    }
 
-        NametagProvider provider = registry.select();
+    /** Works out target's nametag for viewer and sends it if it changed. Returns what the viewer now has. */
+    private Nametag update(Player viewer, Player target, NametagProvider provider, ViewerNametagState state) {
         Nametag next = null;
         if (provider != null) {
             try {
@@ -139,20 +153,20 @@ public final class NametagService extends CService {
         // the client only has a stand-in name for them, their real one is drawn by the team
         if (next == null) next = Nametag.of("", "");
 
-        if (viewer.equals(target)) LunarOwnNametag.update(viewer, next);
+        if (viewer == target) LunarOwnNametag.update(viewer, next);
 
-        ViewerNametagState state = tracker.getOrCreate(viewer);
         Nametag previous = state.get(target.getUniqueId());
         if (!next.belowName().isEmpty()) packets.showBelowName(viewer, true); // hidden again by the next full refresh
         if (previous == null) {
             packets.create(viewer, target, next);
             state.put(target.getUniqueId(), next);
-            return;
+            return next;
         }
         if (!previous.equals(next)) {
             packets.update(viewer, target, previous, next);
             state.put(target.getUniqueId(), next);
         }
+        return next;
     }
 
     public void clear(Player viewer) {

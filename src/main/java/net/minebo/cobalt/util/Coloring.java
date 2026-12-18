@@ -5,9 +5,25 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+
 public class Coloring {
-    private static MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
+    private static volatile MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
+
+    private static final Pattern SPIGOT_HEX = Pattern.compile("(?i)&x&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])");
+    private static final Pattern HEX = Pattern.compile("(?<![<:])&?#([A-Fa-f0-9]{6})");
+    private static final Pattern STRIP = Pattern.compile("§[0-9a-fk-orx]");
+
+    /**
+     * Parsed components by their source text. Components are immutable, so one can be handed to every caller.
+     * Scoreboards, nametags, holograms and so on rebuild the same strings every few ticks, so most calls are hits.
+     * Cleared whole once it's full, which is cheaper than tracking what's least used and fine for text like this.
+     */
+    private static final int CACHE_LIMIT = 8192;
+    private static final Map<String, Component> COMPONENTS = new ConcurrentHashMap<>();
 
     /**
      * Adds a custom MiniMessage tag (e.g. <flag:us>) to everything Coloring parses.
@@ -16,6 +32,7 @@ public class Coloring {
     public static void registerTag(TagResolver tag) {
         TagResolver current = MINI_MESSAGE.tags();
         MINI_MESSAGE = MiniMessage.builder().tags(TagResolver.resolver(current, tag)).build();
+        COMPONENTS.clear(); // text parsed before may read differently now
     }
 
     /**
@@ -37,11 +54,18 @@ public class Coloring {
      */
     public static Component toComponent(String message) {
         if (message == null || message.isEmpty()) return Component.empty();
+        Component cached = COMPONENTS.get(message);
+        if (cached != null) return cached;
+
+        Component parsed;
         try {
-            return MINI_MESSAGE.deserialize(legacyToMiniMessage(message));
+            parsed = MINI_MESSAGE.deserialize(legacyToMiniMessage(message));
         } catch (Exception e) {
-            return Component.text(message);
+            parsed = Component.text(message);
         }
+        if (COMPONENTS.size() >= CACHE_LIMIT) COMPONENTS.clear();
+        COMPONENTS.put(message, parsed);
+        return parsed;
     }
 
     /**
@@ -49,7 +73,7 @@ public class Coloring {
      */
     public static String strip(String message) {
         if (message == null) return "";
-        return LEGACY.serialize(toComponent(message)).replaceAll("§[0-9a-fk-orx]", "");
+        return STRIP.matcher(LEGACY.serialize(toComponent(message))).replaceAll("");
     }
 
     public static org.bukkit.Color fromHex(String hex) {
@@ -64,16 +88,19 @@ public class Coloring {
 
     public static String legacyToMiniMessage(String text) {
         if (text == null) return "";
+        // plain MiniMessage (or plain text) has nothing to convert, skip the regexes and replaces
+        if (text.indexOf('&') < 0 && text.indexOf('§') < 0 && text.indexOf('#') < 0) return text;
 
         text = text.replace('§', '&');
 
         // Spigot hex: &x&R&R&G&G&B&B -> <#RRGGBB>, otherwise "&x" is left in the text.
-        text = text.replaceAll("(?i)&x&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])&([0-9a-f])", "<#$1$2$3$4$5$6>");
+        if (text.indexOf('&') >= 0) text = SPIGOT_HEX.matcher(text).replaceAll("<#$1$2$3$4$5$6>");
 
         // Hex: &#RRGGBB or bare #RRGGBB -> <#RRGGBB>.
         // The lookbehind skips hex values that are already inside a MiniMessage tag,
         // e.g. <#ff0000>, <color:#ff0000>, <gradient:#ff0000:#00ff00>.
-        text = text.replaceAll("(?<![<:])&?#([A-Fa-f0-9]{6})", "<#$1>");
+        if (text.indexOf('#') >= 0) text = HEX.matcher(text).replaceAll("<#$1>");
+        if (text.indexOf('&') < 0) return text;
 
         // Standard color codes
         text = text.replace("&0", "<black>");

@@ -77,6 +77,8 @@ public final class ClickableHologram {
     /** Ids for the copy facing the other way, -1 when it's one sided. */
     private final int mirrorId;
     private List<Line> lines = List.of();
+    /** Each line's width in blocks, worked out when the lines are set rather than every tick. */
+    private double[] widths = new double[0];
     private int spawned;
     private int hovered = -1;
     private float boxWidth;
@@ -109,7 +111,15 @@ public final class ClickableHologram {
     /** Sends only what changed: new text, new lines, and lines that are gone. */
     public void setLines(List<Line> next) {
         List<Line> previous = lines;
+        double[] previousWidths = widths;
         lines = List.copyOf(next.subList(0, Math.min(next.size(), MAX_LINES)));
+        widths = new double[lines.size()];
+        for (int index = 0; index < lines.size(); index++) {
+            Component text = lines.get(index).text();
+            // same text as before, so the same width: skips re-measuring boards that didn't change
+            widths[index] = index < previous.size() && index < previousWidths.length && previous.get(index).text().equals(text)
+                    ? previousWidths[index] : width(text);
+        }
         if (hovered >= lines.size() || hovered >= 0 && !lines.get(hovered).isClickable()) hovered = -1;
 
         for (int index = 0; index < lines.size(); index++) {
@@ -131,6 +141,7 @@ public final class ClickableHologram {
         send(new WrapperPlayServerDestroyEntities(boxId()));
         spawned = 0;
         lines = List.of();
+        widths = new double[0];
         CobaltAPI.getHologramService().clickables().untrack(this);
     }
 
@@ -160,7 +171,7 @@ public final class ClickableHologram {
 
             Vector offset = origin.clone().add(direction.clone().multiply(distance)).subtract(center);
             Vector right = new Vector(-normal.getZ(), 0, normal.getX());
-            if (Math.abs(offset.dot(right)) <= width(line.text()) / 2 && Math.abs(offset.getY()) <= spacing / 2 && distance < bestDistance) {
+            if (Math.abs(offset.dot(right)) <= widths[index] / 2 && Math.abs(offset.getY()) <= spacing / 2 && distance < bestDistance) {
                 best = index;
                 bestDistance = distance;
             }
@@ -209,7 +220,11 @@ public final class ClickableHologram {
      * the client sends nothing for that unless it's aiming at an entity.
      */
     private void updateBox() {
-        float width = (float) lines.stream().filter(Line::isClickable).mapToDouble(line -> width(line.text()) * HOVER_SCALE).max().orElse(0);
+        double widest = 0;
+        for (int index = 0; index < lines.size(); index++) {
+            if (lines.get(index).isClickable()) widest = Math.max(widest, widths[index] * HOVER_SCALE);
+        }
+        float width = (float) widest;
         float height = (float) (lines.size() * spacing);
         if (width == boxWidth && height == boxHeight) return;
 
