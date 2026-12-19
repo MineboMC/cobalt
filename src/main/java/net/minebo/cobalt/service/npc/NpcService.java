@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.minebo.cobalt.Cobalt;
 import net.minebo.cobalt.CobaltAPI;
 import net.minebo.cobalt.service.CService;
@@ -19,6 +18,7 @@ import net.minebo.cobalt.service.npc.task.NpcTickTask;
 import net.minebo.cobalt.service.hologram.Hologram;
 import net.minebo.cobalt.service.hologram.HologramService;
 import net.minebo.cobalt.service.store.StoreService;
+import net.minebo.cobalt.util.Coloring;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -33,7 +33,6 @@ import java.util.UUID;
 @Accessors(fluent = true)
 public final class NpcService extends CService {
 
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
     @Getter
     private NpcRegistry registry;
@@ -447,7 +446,7 @@ public final class NpcService extends CService {
                     .replace("%player%", player.getName())
                     .replace("%npc%", npc.name());
             switch (action.type()) {
-                case MESSAGE -> player.sendMessage(LEGACY.deserialize(parsed));
+                case MESSAGE -> player.sendMessage(Coloring.toComponent(parsed));
                 case PLAYER_COMMAND -> player.performCommand(stripSlash(parsed));
                 case CONSOLE_COMMAND -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), stripSlash(parsed));
             }
