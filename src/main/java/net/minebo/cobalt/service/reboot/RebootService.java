@@ -31,8 +31,8 @@ public final class RebootService extends CService {
     /** The bossbar countdown shows up once the reboot is this close. */
     public static final long BOSSBAR_WINDOW = TimeUnit.MINUTES.toMillis(30);
 
-    private static final String TITLE_COLOR = "<#FF6347>";
-    private static final String TEXT_COLOR = "<#E0E0E0>";
+    public static final String TITLE_COLOR = "<#FF6347>";
+    public static final String TEXT_COLOR = "<#E0E0E0>";
 
     private ZoneId zone;
     private final List<LocalTime> times = new ArrayList<>();
