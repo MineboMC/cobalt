@@ -165,8 +165,10 @@ public final class NametagPacketSender {
     /**
      * The server pushes players by its own teams, Paper's collideRule one when player collisions are off. The client
      * only has the nametag's team to go on, so it gets the same rule or it'd push you where the server won't.
+     * A player made non-collidable can't be pushed at all, so their client stops pushing itself too.
      */
     private static WrapperPlayServerTeams.CollisionRule collisionRule(Player target) {
+        if (!target.isCollidable()) return WrapperPlayServerTeams.CollisionRule.NEVER;
         Team team = Bukkit.getScoreboardManager().getMainScoreboard().getEntryTeam(target.getName());
         if (team == null) return WrapperPlayServerTeams.CollisionRule.ALWAYS;
         return switch (team.getOption(Team.Option.COLLISION_RULE)) {

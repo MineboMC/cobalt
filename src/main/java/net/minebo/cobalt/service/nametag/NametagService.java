@@ -131,6 +131,14 @@ public final class NametagService extends CService {
         }
     }
 
+    /** Resends target's team as is, so a change to whether they can be pushed reaches every client. */
+    public void refreshCollision(Player target) {
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            Nametag current = tracker.getOrCreate(viewer).get(target.getUniqueId());
+            if (current != null) packets.update(viewer, target, current, current);
+        }
+    }
+
     public void refresh(Player viewer, Player target) {
         if (viewer == null || target == null || !viewer.isOnline() || !target.isOnline()) {
             return;
