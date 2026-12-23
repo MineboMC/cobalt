@@ -150,7 +150,7 @@ public final class VisibilityService extends CService {
     }
 
     public void handleQuit(Player player) {
-        tracker.removeViewer(player.getUniqueId());
+        tracker.removePlayer(player.getUniqueId());
     }
 
     private void startTask() {

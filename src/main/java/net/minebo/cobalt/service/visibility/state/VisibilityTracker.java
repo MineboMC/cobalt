@@ -36,11 +36,12 @@ public final class VisibilityTracker {
     }
 
     /**
-     * Drops the player as a viewer only. Bukkit keeps a viewer's hidden entry for a target
-     * across the target relogging, so those entries must stay to match.
+     * Drops the player as a viewer and as a target. When a hidden player quits, the server forgets
+     * they were hidden from everyone, so keeping those entries would skip hiding them again on rejoin.
      */
-    public void removeViewer(UUID viewer) {
-        hidden.remove(viewer);
+    public void removePlayer(UUID player) {
+        hidden.remove(player);
+        hidden.values().forEach(targets -> targets.remove(player));
     }
 
     public void clear() {
