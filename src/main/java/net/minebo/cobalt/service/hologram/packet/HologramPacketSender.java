@@ -1,6 +1,7 @@
 package net.minebo.cobalt.service.hologram.packet;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import net.minebo.cobalt.util.ClientOrigin;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
@@ -199,7 +200,7 @@ public final class HologramPacketSender {
 
     private void send(Player player, PacketWrapper<?> packet) {
         try {
-            PacketEvents.getAPI().getPlayerManager().sendPacketSilently(player, packet);
+            PacketEvents.getAPI().getPlayerManager().sendPacketSilently(player, ClientOrigin.shift(player, packet));
         } catch (Exception exception) {
             Cobalt.getInstance().getLogger().warning("[Hologram] Failed packet to " + player.getName() + ": " + exception.getMessage());
         }

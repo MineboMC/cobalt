@@ -1,6 +1,7 @@
 package net.minebo.cobalt.service.hologram.clickable;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import net.minebo.cobalt.util.ClientOrigin;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
@@ -319,7 +320,7 @@ public final class ClickableHologram {
     private void send(PacketWrapper<?> packet) {
         if (!viewer.isOnline()) return;
         try {
-            PacketEvents.getAPI().getPlayerManager().sendPacketSilently(viewer, packet);
+            PacketEvents.getAPI().getPlayerManager().sendPacketSilently(viewer, ClientOrigin.shift(viewer, packet));
         } catch (Exception exception) {
             Cobalt.getInstance().getLogger().warning("[Hologram] Failed packet to " + viewer.getName() + ": " + exception.getMessage());
         }
